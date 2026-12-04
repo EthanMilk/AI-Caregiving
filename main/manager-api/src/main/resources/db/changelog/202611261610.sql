@@ -1,0 +1,4 @@
+ALTER TABLE `ai_device`
+    MODIFY COLUMN `app_version` VARCHAR(48) DEFAULT NULL COMMENT '固件版本号',
+    ALGORITHM=INPLACE,
+    LOCK=NONE;

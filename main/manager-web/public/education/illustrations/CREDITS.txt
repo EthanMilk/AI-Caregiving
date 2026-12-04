@@ -1,0 +1,4 @@
+Noto Emoji image resources, Copyright Google LLC. Official repository: https://github.com/googlefonts/noto-emoji
+Pinned source commit: 99701e07d3d1fe1bdbcdb14964547f0fd592966f
+Original PNGs are unmodified; firmware thumbnails are resized to 56x56 BGRA.
+See bundled upstream LICENSE and upstream README License section for the font and image resource notices.

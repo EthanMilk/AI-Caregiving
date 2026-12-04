@@ -1,0 +1,3037 @@
+{
+  "version": "2.0",
+  "lessons": [
+    {
+      "id": "preschool-riddles",
+      "title": "学前猜谜：听声音找动物",
+      "subject": "语文",
+      "minGrade": 0,
+      "maxGrade": 0,
+      "minutes": 3,
+      "level": "PRESCHOOL",
+      "offline": true,
+      "source": "本项目原创学前听说谜语；不要求书写或独立识字",
+      "steps": [
+        {"title":"第一道谜题","text":"耳朵尖尖，胡子长长，轻轻走路，喵喵叫。","question":"猜一种小动物。","accepted":["小猫","猫","猫咪"],"kind":"EXACT","rubric":"接受日常称呼，只核对动物名称，不评分发音。","requiredText":"","lookup":null,"hint":"回想刚才听到的是喵喵声还是汪汪声。"},
+        {"title":"第二道谜题","text":"四条腿，摇尾巴，见到熟人汪汪叫。","question":"猜一种小动物。","accepted":["小狗","狗","狗狗"],"kind":"EXACT","rubric":"接受日常称呼，只核对动物名称，不评分发音。","requiredText":"","lookup":null,"hint":"想一想谁会摇尾巴、汪汪叫。"}
+      ]
+    },
+    {
+      "id": "junior-riddles",
+      "title": "推理谜题：把条件逐条核对",
+      "subject": "数学",
+      "minGrade": 7,
+      "maxGrade": 9,
+      "minutes": 6,
+      "level": "JUNIOR",
+      "offline": true,
+      "source": "本项目原创逻辑与数量谜题；不是智力或心理测评",
+      "steps": [
+        {"title":"数量线索","text":"一个两位数，十位数字是4，个位数字比十位数字小1。","question":"这个两位数是多少？","accepted":["43","四十三"],"kind":"EXACT","rubric":"分别核对十位与个位条件。","requiredText":"","lookup":null,"hint":"先求个位，再把两个数字按数位组合。"},
+        {"title":"顺序线索","text":"小禾比小安先到，小宁比小安晚到。三人的到达时间都不相同。","question":"谁第二个到？","accepted":["小安"],"kind":"EXACT","rubric":"只依据给定的先后关系排序。","requiredText":"","lookup":null,"hint":"把先于小安和晚于小安的人分别放到两侧。"}
+      ]
+    },
+    {
+      "id": "high-riddles",
+      "title": "逻辑谜题：验证规则与充分条件",
+      "subject": "数学",
+      "minGrade": 10,
+      "maxGrade": 12,
+      "minutes": 6,
+      "level": "SENIOR",
+      "offline": true,
+      "source": "本项目原创数学与逻辑谜题；不是智力或心理测评",
+      "steps": [
+        {"title":"寻找共同规则","text":"数列3、9、27明确采用同一个乘法倍数生成下一项。","question":"按这个规则，下一项是多少？","accepted":["81","八十一"],"kind":"EXACT","rubric":"按已明确的共同乘法规则核对，不声称有限数列只有一种可能规则。","requiredText":"","lookup":null,"hint":"先核对相邻两项的比，再把相同倍数用于最后一项。"},
+        {"title":"充分条件核对","text":"规则是：如果一张卡是红色，它一定有圆点。现在只知道某张卡有圆点，没有其他规则。","question":"能仅凭有圆点，断定它一定是红卡吗？","accepted":["不能","不可以"],"kind":"EXACT","rubric":"不把充分条件反向使用；未排除其他颜色也有圆点。","requiredText":"","lookup":null,"hint":"原规则是否说过只有红卡才能有圆点？"}
+      ]
+    },
+    {
+      "id": "primary-pinyin",
+      "title": "拼音与汉字：明、星",
+      "subject": "语文",
+      "minGrade": 1,
+      "maxGrade": 6,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "认识明",
+          "text": "看一看“明”。左边是日，右边是月。读作míng，是第二声。我们先看笔顺，再用这个字说一个词。",
+          "question": "请说一个包含明的词语。",
+          "accepted": [
+            "明天",
+            "明白",
+            "明亮",
+            "光明",
+            "明星"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "明",
+          "requiredText": "明"
+        },
+        {
+          "title": "认识星",
+          "text": "“星”读作xīng，是第一声。先观察上面的日，再看下面的生。星星、行星都用到这个字。",
+          "question": "星星的星读第几声？",
+          "accepted": [
+            "第一声",
+            "一声",
+            "1"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "星",
+          "requiredText": ""
+        },
+        {
+          "title": "用自己的话表达",
+          "text": "把词放进句子，意思会更清楚。比如：明天，我想看星星。你可以换成自己想说的话。",
+          "question": "请用明天说一句话。",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "包含“明天”且语意通顺得主要分；回应真实任务，不评价性格、声音或情绪。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "primary-phonics",
+      "title": "英文拼写与拼读：cat、ship",
+      "subject": "英语",
+      "minGrade": 1,
+      "maxGrade": 6,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "cat",
+          "text": "cat的意思是猫。拼写时是C、A、T三个字母；拼读时听三个发音，再把它们连起来。注意，字母名称和单词中的发音不同。",
+          "question": "cat最后一个字母是什么？",
+          "accepted": [
+            "t",
+            "字母t"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "cat",
+          "requiredText": ""
+        },
+        {
+          "title": "ship",
+          "text": "ship的意思是船。它有S、H、I、P四个字母。开头的sh要作为一个组合来读，不能把四个字母名称当成整个词的发音。",
+          "question": "ship开头哪两个字母组成一个发音组合？",
+          "accepted": [
+            "sh",
+            "s h",
+            "字母sh"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "ship",
+          "requiredText": ""
+        },
+        {
+          "title": "记忆拼写",
+          "text": "想一想一只猫坐在船上的画面。cat和ship是不同的词，我们现在只练习猫这个词的拼写。",
+          "question": "请按顺序说出cat的三个字母。",
+          "accepted": [
+            "cat",
+            "c a t"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "primary-math",
+      "title": "用分步思考做加减法",
+      "subject": "数学",
+      "minGrade": 1,
+      "maxGrade": 6,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "合起来",
+          "text": "桌上有三支铅笔，又放上两支。把两部分合起来：先从三开始，再往后数四、五。",
+          "question": "三加二等于几？",
+          "accepted": [
+            "5",
+            "五"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "拿走一部分",
+          "text": "如果五支铅笔中拿走两支，就剩三支。加法和减法可以帮助我们检查同一件事。",
+          "question": "五减二等于几？",
+          "accepted": [
+            "3",
+            "三"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "解释方法",
+          "text": "得到答案之后，还可以说一说是怎样想的。你可以用手指、画点，或者分步数数。",
+          "question": "你会怎样向别人解释三加二为什么等于五？",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "说明合并三和二、逐一计数或等价合理方法；答案正确与解释完整分别评价，允许口语。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "primary-reading",
+      "title": "读懂一段短文",
+      "subject": "语文",
+      "minGrade": 4,
+      "maxGrade": 6,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "找到事实",
+          "text": "短文：小林把水杯放在窗边，去找抹布。等他回来，窗台上多了一滩水，杯子却还立着。他先关上打开的窗，再把水擦干。",
+          "question": "小林去找的是什么？",
+          "accepted": [
+            "抹布"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "区分事实和推测",
+          "text": "短文写出了看到的事情，却没有说明水从哪里来。可能下雨，也可能有别的原因。推测时需要说出依据。",
+          "question": "能确定是小林把水打翻的吗？为什么？",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "明确不能确定，并指出杯子仍立着、没有直接证据等文本依据；不凭空补写确定的原因。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "primary-riddles",
+      "title": "猜谜语：找生活里的线索",
+      "subject": "语文",
+      "minGrade": 1,
+      "maxGrade": 6,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "第一道谜题",
+          "text": "晴天收起来，雨天撑开来。手握一根柄，头顶雨打不着。",
+          "question": "猜一种日用品。",
+          "accepted": [
+            "雨伞",
+            "伞"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": "",
+          "hint": "想一想下雨出门时，你会把什么撑在头顶。"
+        },
+        {
+          "title": "第二道谜题",
+          "text": "一座小房子，里面住着书。两条带子搭在肩上，每天跟着你去上学。",
+          "question": "猜一种学习用品。",
+          "accepted": [
+            "书包",
+            "背包"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": "",
+          "hint": "它通常有拉链，还能装铅笔盒。"
+        }
+      ]
+    },
+    {
+      "id": "junior-algebra",
+      "title": "一步一步解一元一次方程",
+      "subject": "数学",
+      "minGrade": 7,
+      "maxGrade": 9,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "保持两边相等",
+          "text": "方程x加三等于五。为了保留等式，两边同时减去三，得到x等于二。",
+          "question": "x加三等于五，x是多少？",
+          "accepted": [
+            "2",
+            "二",
+            "x等于2",
+            "x等于二"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "代回检查",
+          "text": "把二放回原式，二加三等于五，等式成立。检查能帮助发现计算时的小失误。",
+          "question": "解方程后，为什么要把结果代回原式？",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "说明验证等式成立、检查结果是否满足原方程；不强求专业术语。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "junior-english",
+      "title": "英语词汇与句意",
+      "subject": "英语",
+      "minGrade": 7,
+      "maxGrade": 9,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "阅读",
+          "text": "句子：I read a book every evening. 它描述每天晚上的习惯。先抓动作read，再找时间every evening。",
+          "question": "句子中book的意思是什么？",
+          "accepted": [
+            "书",
+            "书籍",
+            "一本书"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "book",
+          "requiredText": ""
+        },
+        {
+          "title": "理解频率",
+          "text": "every evening表示每天晚上。理解时间词，比孤立地记一个译文更有帮助。",
+          "question": "请用自己的话说明这个句子描述的习惯。",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "表达每天晚上读书这一核心意思；允许不同的中文表达。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "junior-chinese",
+      "title": "古诗阅读：静夜思",
+      "subject": "语文",
+      "minGrade": 7,
+      "maxGrade": 9,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "关注动作",
+          "text": "李白写道：举头望明月，低头思故乡。先观察两个动作：举头、低头，再联系看月亮和思念故乡。",
+          "question": "诗句中低头之后想到的是什么？",
+          "accepted": [
+            "故乡",
+            "家乡"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "用诗句支持理解",
+          "text": "理解诗歌时，可以把自己的解释和原句联系起来。不同表达可以成立，但要有文字依据。",
+          "question": "这两句怎样表达对故乡的思念？",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "围绕望月、低头和思故乡解释情景与感受；引用或准确转述诗句，不要求唯一措辞。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "high-math",
+      "title": "函数变化率的一个例子",
+      "subject": "数学",
+      "minGrade": 10,
+      "maxGrade": 12,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "理解变化",
+          "text": "这是一个自选提升示例：函数f(x)等于x的平方，其导函数是二乘x。在x等于三时，变化率为六。",
+          "question": "f(x)等于x的平方，在x等于三时导数是多少？",
+          "accepted": [
+            "6",
+            "六"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "解释含义",
+          "text": "导数描述某一点附近的瞬时变化率。只记算式之外，还要理解它与变化的关系。",
+          "question": "请用自己的话解释导数描述了什么。",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "提及某点附近或瞬时变化率，可结合切线斜率；不将平均变化率无条件等同瞬时变化率。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "high-reading",
+      "title": "阅读论证：观点与证据",
+      "subject": "语文",
+      "minGrade": 10,
+      "maxGrade": 12,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "寻找证据",
+          "text": "材料：学校延长了图书馆开放时间。一个月后，借阅量增加。有人据此说，延长开放时间一定让所有学生更爱阅读。",
+          "question": "只凭借阅量增加，能否得出所有学生都更爱阅读？",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "指出不能推出所有学生的变化；总体借阅量和每个人的兴趣不同，并说明需要更多证据。",
+          "lookup": null,
+          "requiredText": ""
+        },
+        {
+          "title": "改进调查",
+          "text": "可以考察借阅人数、不同学生的阅读频率，并比较其他可能影响借阅的变化。",
+          "question": "请提出一种能补充判断的资料。",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "提出与学生阅读变化相关、可获取的资料；如个人阅读频率、借阅人数、访谈或对照数据。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    },
+    {
+      "id": "high-english",
+      "title": "英语阅读：理由与结论",
+      "subject": "英语",
+      "minGrade": 10,
+      "maxGrade": 12,
+      "minutes": 8,
+      "source": "本项目原创教学示范；非指定教材同步课程",
+      "steps": [
+        {
+          "title": "词义",
+          "text": "句子：Evidence helps us check a claim. 先看关键词evidence，指证据；claim在这里表示一个主张。",
+          "question": "evidence在这里是什么意思？",
+          "accepted": [
+            "证据",
+            "依据"
+          ],
+          "kind": "EXACT",
+          "rubric": "",
+          "lookup": "evidence",
+          "requiredText": ""
+        },
+        {
+          "title": "解释句意",
+          "text": "遇到一个主张时，证据帮助我们判断它是否有支持。理解词义后，再把整句连起来。",
+          "question": "请用自己的话说明这句话。",
+          "accepted": [],
+          "kind": "OPEN",
+          "rubric": "说明证据有助于核查或判断一个主张；允许中文解释，不按英文发音评分。",
+          "lookup": null,
+          "requiredText": ""
+        }
+      ]
+    }
+  ],
+  "books": [
+    {
+      "id": "poems",
+      "title": "唐诗小读本",
+      "author": "李白、孟浩然、骆宾王",
+      "minGrade": 1,
+      "maxGrade": 12,
+      "tags": [
+        "古诗",
+        "语文"
+      ],
+      "license": "古代公版原文；本项目编排",
+      "source": "古代诗歌原文",
+      "paragraphs": [
+        "静夜思，李白。床前明月光，疑是地上霜。举头望明月，低头思故乡。",
+        "春晓，孟浩然。春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。",
+        "咏鹅，骆宾王。鹅，鹅，鹅，曲项向天歌。白毛浮绿水，红掌拨清波。"
+      ]
+    },
+    {
+      "id": "paper-boat",
+      "title": "纸船的一天",
+      "author": "本项目原创",
+      "minGrade": 1,
+      "maxGrade": 6,
+      "tags": [
+        "故事",
+        "自然"
+      ],
+      "license": "本项目原创示范内容",
+      "source": "本项目原创",
+      "paragraphs": [
+        "雨刚停，小溪旁的石头还亮着水光。小禾把折好的纸船放在浅水里，手指轻轻一推。船先转了一个圈，又沿着一片叶子的边缘向前走。",
+        "前面横着一根细树枝。纸船停住了。小禾没有伸手去抓远处的船，而是留在安全的岸上，找来一根短木棍，把近处的树枝轻轻拨开。",
+        "风吹过来，船慢慢靠回岸边。小禾把它捧起来，发现纸角软了。他在心里记下一个问题：换一种纸，船会不会漂得久一些？明天可以和大人一起试试。"
+      ]
+    },
+    {
+      "id": "library-window",
+      "title": "图书馆的一扇窗",
+      "author": "本项目原创",
+      "minGrade": 4,
+      "maxGrade": 9,
+      "tags": [
+        "阅读",
+        "故事"
+      ],
+      "license": "本项目原创示范内容",
+      "source": "本项目原创",
+      "paragraphs": [
+        "图书馆准备把靠窗的一排书桌换成展架。讨论时，有人说展架能让新书更容易被看见，也有人担心安静读书的位置会变少。两种意见都有具体的理由。",
+        "负责整理意见的同学先数了各时段空着的座位，又记录了新书被借走的情况。他发现，午休时座位紧张，而放学后仍有空位。单凭自己的印象，容易漏掉不同时间的差别。",
+        "最后，大家决定先放一组小展架，保留大部分书桌，试行两周再看记录。这并不是说每次讨论都有一个完美答案，而是可以让证据帮助下一次决定。"
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "把问题问清楚",
+      "author": "本项目原创",
+      "minGrade": 7,
+      "maxGrade": 12,
+      "tags": [
+        "思考",
+        "科普"
+      ],
+      "license": "本项目原创示范内容",
+      "source": "本项目原创",
+      "paragraphs": [
+        "一个结论是否可靠，往往取决于问题有没有被说清楚。比如“这种学习方法更好”，至少还需要说明：对谁更好、与什么方法相比、在哪种任务中、怎样判断好。",
+        "记录可以帮助比较，但记录本身也有限制。只看一次成绩，可能忽略题目难度、既有基础和偶然因素。把这些条件写出来，不会削弱思考，反而让别人知道结论适用在哪里。",
+        "当资料不足时，可以暂时保留判断，同时提出下一步要寻找什么。学习不只是得到一个听起来肯定的答案，也包括清楚地知道自己已经知道什么、还不知道什么。"
+      ]
+    },
+    {
+      "id": "little-map",
+      "title": "The Little Map",
+      "author": "本项目原创",
+      "minGrade": 3,
+      "maxGrade": 9,
+      "tags": [
+        "英语",
+        "故事"
+      ],
+      "license": "本项目原创示范内容",
+      "source": "本项目原创",
+      "paragraphs": [
+        "Mia has a small map. She draws a tree, a red house, and a pond. Her brother Ben looks at the map. Where is the pond? he asks.",
+        "Mia points to a blue circle. The pond is beside the tree. Ben adds a path from the house to the tree. Now their map is easier to read.",
+        "They take the map to the garden with their father. Some things look different outside. They stop, look carefully, and change the map together."
+      ]
+    }
+  ],
+  "chinese": {
+    "明": "明亮；清楚；次日。",
+    "星": "夜空中能看见的发光天体，或像星星的形状。",
+    "学": "学习，获得知识或技能。",
+    "习": "反复练习。",
+    "汉": "这里指汉字、汉语中的汉。",
+    "字": "记录语言的书写符号。",
+    "书": "书籍；写字。",
+    "水": "生活中常见的透明液体。",
+    "火": "燃烧时发出的光和热。",
+    "人": "能够思考、使用语言和劳动的人类。",
+    "心": "这里可指心脏，也可指想法和感受。",
+    "爱": "喜爱；关心和珍惜。",
+    "你": "指听话的人。",
+    "好": "优良；令人满意。",
+    "日": "太阳；一天。",
+    "月": "月亮；一年中的月份。",
+    "山": "地面上高起的部分。",
+    "田": "种植农作物的土地。",
+    "木": "树木；木材。",
+    "花": "植物的花；也有花费等意思。",
+    "画": "绘画；画出来的作品。",
+    "朋": "常用于朋友。",
+    "友": "朋友；友好。",
+    "学习": "通过阅读、听讲、思考和练习获得知识或技能。",
+    "朋友": "相互认识、有友谊的人。",
+    "明天": "今天的下一天。",
+    "银": "一种金属；在银行等词语中也与钱财有关。",
+    "行": "有多种读音。银行中读 háng，行走中读 xíng。",
+    "银行": "办理存取款等业务的金融机构。这里的行读 háng。",
+    "重庆": "中国的一个直辖市。这里的重读 chóng。",
+    "重": "有多种读音。重庆、重复中读 chóng；重量、重要中读 zhòng。",
+    "庆": "庆祝，表达喜庆。",
+    "长": "有多种读音。长大中读 zhǎng，长度中读 cháng。",
+    "长大": "人或事物逐渐成长。这里的长读 zhǎng。",
+    "长度": "从一端到另一端的距离。这里的长读 cháng。",
+    "名字": "用来称呼人或事物的名称。",
+    "名": "名称；也用于表示人的名声。",
+    "猫": "常见的家庭动物，喜欢探索，会发出喵喵的叫声。",
+    "狗": "常见的家庭动物，能够与人互动。",
+    "船": "在水上运送人或物品的交通工具。",
+    "鱼": "主要生活在水中的动物。",
+    "太阳": "为地球提供光和热的恒星。",
+    "月亮": "绕地球运行的天体。",
+    "钢笔": "一种带笔尖、通常使用墨水书写的笔。",
+    "红色": "一种常见颜色，成熟的番茄常呈红色。",
+    "绿色": "一种常见颜色，许多植物的叶子是绿色的。",
+    "树": "具有木质树干的植物。",
+    "地图": "按一定规则表示地面事物位置的图。",
+    "蛋糕": "一种烘焙食品。",
+    "雨": "从云中落下的水滴。",
+    "鸟": "通常有羽毛、翅膀的动物。",
+    "学校": "开展教学和学习活动的场所。",
+    "苹果": "一种常见水果。",
+    "家庭": "由具有亲属或照护关系的人组成的生活群体。",
+    "证据": "支持或检验一个判断的资料。",
+    "香蕉": "一种常见水果，果皮成熟时通常呈黄色。",
+    "兔子": "一种常见的小型哺乳动物，耳朵较长。",
+    "大象": "体型较大的哺乳动物，有长鼻子。",
+    "窗户": "墙壁等位置供采光、通风的开口及其装置。",
+    "球": "通常为圆形，可用于多种游戏或运动的物品。",
+    "汽车": "在道路上行驶的交通工具。",
+    "椅子": "供人坐的家具。",
+    "房子": "供居住或其他活动使用的建筑。",
+    "手": "人体上用于拿取、触摸等动作的部位。",
+    "脚": "人体下肢末端，用于站立、行走等。",
+    "眼睛": "感受光、观察事物的器官。",
+    "耳朵": "与听觉和平衡有关的器官。",
+    "鼻子": "与呼吸和嗅觉有关的部位。",
+    "嘴": "人和许多动物进食、发声等所用的部位。",
+    "头": "人体上端，包括脑和多种感觉器官。",
+    "床": "供躺卧、休息的家具。",
+    "门": "房屋等处供出入、可开合的装置。",
+    "包": "用来装东西的物品；也有包裹等意思。",
+    "盒子": "通常带盖、用来装东西的容器。",
+    "狐狸": "一种哺乳动物，通常有较长的尾巴。",
+    "杯子": "用来盛饮料等的容器。",
+    "牛奶": "奶牛产生的乳汁，常作为食品。",
+    "面包": "通常以面粉等原料制作的烘焙食品。",
+    "橙子": "一种柑橘类水果。",
+    "蓝色": "一种常见颜色，晴朗天空通常呈蓝色。",
+    "黄色": "一种常见颜色，成熟香蕉的果皮常呈黄色。"
+  },
+  "english": {
+    "cat": {
+      "meaningZh": "猫",
+      "graphemes": [
+        "c",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "k",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "ship": {
+      "meaningZh": "船",
+      "graphemes": [
+        "sh",
+        "i",
+        "p"
+      ],
+      "phonemes": [
+        "ʃ",
+        "ɪ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "book": {
+      "meaningZh": "书",
+      "graphemes": [
+        "b",
+        "oo",
+        "k"
+      ],
+      "phonemes": [
+        "b",
+        "ʊ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fish": {
+      "meaningZh": "鱼",
+      "graphemes": [
+        "f",
+        "i",
+        "sh"
+      ],
+      "phonemes": [
+        "f",
+        "ɪ",
+        "ʃ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "dog": {
+      "meaningZh": "狗",
+      "graphemes": [
+        "d",
+        "o",
+        "g"
+      ],
+      "phonemes": [
+        "d",
+        "ɒ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sun": {
+      "meaningZh": "太阳",
+      "graphemes": [
+        "s",
+        "u",
+        "n"
+      ],
+      "phonemes": [
+        "s",
+        "ʌ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "moon": {
+      "meaningZh": "月亮",
+      "graphemes": [
+        "m",
+        "oo",
+        "n"
+      ],
+      "phonemes": [
+        "m",
+        "uː",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "pen": {
+      "meaningZh": "钢笔；笔",
+      "graphemes": [
+        "p",
+        "e",
+        "n"
+      ],
+      "phonemes": [
+        "p",
+        "e",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "red": {
+      "meaningZh": "红色",
+      "graphemes": [
+        "r",
+        "e",
+        "d"
+      ],
+      "phonemes": [
+        "r",
+        "e",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "green": {
+      "meaningZh": "绿色",
+      "graphemes": [
+        "g",
+        "r",
+        "ee",
+        "n"
+      ],
+      "phonemes": [
+        "ɡ",
+        "r",
+        "iː",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "tree": {
+      "meaningZh": "树",
+      "graphemes": [
+        "t",
+        "r",
+        "ee"
+      ],
+      "phonemes": [
+        "t",
+        "r",
+        "iː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "map": {
+      "meaningZh": "地图",
+      "graphemes": [
+        "m",
+        "a",
+        "p"
+      ],
+      "phonemes": [
+        "m",
+        "æ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cake": {
+      "meaningZh": "蛋糕",
+      "graphemes": [
+        "c",
+        "a_e",
+        "k"
+      ],
+      "phonemes": [
+        "k",
+        "eɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "a_e 表示 a 与结尾的 e 配合，e 不单独发音；请对照整词示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "rain": {
+      "meaningZh": "雨",
+      "graphemes": [
+        "r",
+        "ai",
+        "n"
+      ],
+      "phonemes": [
+        "r",
+        "eɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bird": {
+      "meaningZh": "鸟",
+      "graphemes": [
+        "b",
+        "ir",
+        "d"
+      ],
+      "phonemes": [
+        "b",
+        "ɜː",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "school": {
+      "meaningZh": "学校",
+      "graphemes": [
+        "s",
+        "ch",
+        "oo",
+        "l"
+      ],
+      "phonemes": [
+        "s",
+        "k",
+        "uː",
+        "l"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "本词 ch 读 /k/；字母组合在不同词里可能有不同读音。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "apple": {
+      "meaningZh": "苹果",
+      "graphemes": [
+        "a",
+        "pp",
+        "le"
+      ],
+      "phonemes": [
+        "æ",
+        "p",
+        "əl"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "le 是词尾组合，示范中包含轻读元音。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "water": {
+      "meaningZh": "水",
+      "graphemes": [
+        "wa",
+        "ter"
+      ],
+      "phonemes": [
+        "wɔː",
+        "tə"
+      ],
+      "teachingType": "syllable",
+      "teachingNote": "按音节听读；这里使用英式合成示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "friend": {
+      "meaningZh": "朋友",
+      "graphemes": [
+        "f",
+        "r",
+        "ie",
+        "n",
+        "d"
+      ],
+      "phonemes": [
+        "f",
+        "r",
+        "e",
+        "n",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "本词 ie 的读音需要结合 friend 记忆，不套用其他词的 ie 读法。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "evidence": {
+      "meaningZh": "证据",
+      "graphemes": [
+        "e",
+        "vi",
+        "dence"
+      ],
+      "phonemes": [
+        "e",
+        "vɪ",
+        "dəns"
+      ],
+      "teachingType": "syllable",
+      "teachingNote": "按音节听读，最后一个音节含轻读元音。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "family": {
+      "meaningZh": "家庭",
+      "graphemes": [
+        "fam",
+        "i",
+        "ly"
+      ],
+      "phonemes": [
+        "fæm",
+        "ə",
+        "li"
+      ],
+      "teachingType": "syllable",
+      "teachingNote": "按音节听读；中间音节轻读，连读时可能更短。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "happy": {
+      "meaningZh": "高兴的",
+      "graphemes": [
+        "h",
+        "a",
+        "pp",
+        "y"
+      ],
+      "phonemes": [
+        "h",
+        "æ",
+        "p",
+        "i"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "banana": {
+      "meaningZh": "香蕉",
+      "graphemes": [
+        "ba",
+        "na",
+        "na"
+      ],
+      "phonemes": [
+        "bə",
+        "nɑː",
+        "nə"
+      ],
+      "teachingType": "syllable",
+      "teachingNote": "按音节听读，中间音节重读，首尾音节轻读。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "rabbit": {
+      "meaningZh": "兔子",
+      "graphemes": [
+        "r",
+        "a",
+        "bb",
+        "i",
+        "t"
+      ],
+      "phonemes": [
+        "r",
+        "æ",
+        "b",
+        "ɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "elephant": {
+      "meaningZh": "大象",
+      "graphemes": [
+        "e",
+        "le",
+        "phant"
+      ],
+      "phonemes": [
+        "e",
+        "lɪ",
+        "fənt"
+      ],
+      "teachingType": "syllable",
+      "teachingNote": "按音节听读，后两个音节较轻。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "window": {
+      "meaningZh": "窗户",
+      "graphemes": [
+        "w",
+        "i",
+        "n",
+        "d",
+        "ow"
+      ],
+      "phonemes": [
+        "w",
+        "ɪ",
+        "n",
+        "d",
+        "əʊ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "ball": {
+      "meaningZh": "球",
+      "graphemes": [
+        "b",
+        "a",
+        "ll"
+      ],
+      "phonemes": [
+        "b",
+        "ɔː",
+        "l"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "car": {
+      "meaningZh": "汽车",
+      "graphemes": [
+        "c",
+        "ar"
+      ],
+      "phonemes": [
+        "k",
+        "ɑː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "chair": {
+      "meaningZh": "椅子",
+      "graphemes": [
+        "ch",
+        "air"
+      ],
+      "phonemes": [
+        "tʃ",
+        "eə"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "house": {
+      "meaningZh": "房子",
+      "graphemes": [
+        "h",
+        "ou",
+        "se"
+      ],
+      "phonemes": [
+        "h",
+        "aʊ",
+        "s"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "hand": {
+      "meaningZh": "手",
+      "graphemes": [
+        "h",
+        "a",
+        "n",
+        "d"
+      ],
+      "phonemes": [
+        "h",
+        "æ",
+        "n",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "foot": {
+      "meaningZh": "脚",
+      "graphemes": [
+        "f",
+        "oo",
+        "t"
+      ],
+      "phonemes": [
+        "f",
+        "ʊ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "eye": {
+      "meaningZh": "眼睛",
+      "graphemes": [
+        "eye"
+      ],
+      "phonemes": [
+        "aɪ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "作为一个发音单位记忆，区别于逐字母名称拼写。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "ear": {
+      "meaningZh": "耳朵",
+      "graphemes": [
+        "ear"
+      ],
+      "phonemes": [
+        "ɪə"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "nose": {
+      "meaningZh": "鼻子",
+      "graphemes": [
+        "n",
+        "o_e",
+        "s"
+      ],
+      "phonemes": [
+        "n",
+        "əʊ",
+        "z"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "o_e 表示 o 与结尾的 e 配合；本词 s 读 /z/。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "mouth": {
+      "meaningZh": "嘴",
+      "graphemes": [
+        "m",
+        "ou",
+        "th"
+      ],
+      "phonemes": [
+        "m",
+        "aʊ",
+        "θ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "head": {
+      "meaningZh": "头",
+      "graphemes": [
+        "h",
+        "ea",
+        "d"
+      ],
+      "phonemes": [
+        "h",
+        "e",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "本词 ea 读 /e/，请结合整词记忆。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bed": {
+      "meaningZh": "床",
+      "graphemes": [
+        "b",
+        "e",
+        "d"
+      ],
+      "phonemes": [
+        "b",
+        "e",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "door": {
+      "meaningZh": "门",
+      "graphemes": [
+        "d",
+        "oor"
+      ],
+      "phonemes": [
+        "d",
+        "ɔː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bag": {
+      "meaningZh": "包",
+      "graphemes": [
+        "b",
+        "a",
+        "g"
+      ],
+      "phonemes": [
+        "b",
+        "æ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "box": {
+      "meaningZh": "盒子",
+      "graphemes": [
+        "b",
+        "o",
+        "x"
+      ],
+      "phonemes": [
+        "b",
+        "ɒ",
+        "ks"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fox": {
+      "meaningZh": "狐狸",
+      "graphemes": [
+        "f",
+        "o",
+        "x"
+      ],
+      "phonemes": [
+        "f",
+        "ɒ",
+        "ks"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cup": {
+      "meaningZh": "杯子",
+      "graphemes": [
+        "c",
+        "u",
+        "p"
+      ],
+      "phonemes": [
+        "k",
+        "ʌ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "milk": {
+      "meaningZh": "牛奶",
+      "graphemes": [
+        "m",
+        "i",
+        "l",
+        "k"
+      ],
+      "phonemes": [
+        "m",
+        "ɪ",
+        "l",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bread": {
+      "meaningZh": "面包",
+      "graphemes": [
+        "b",
+        "r",
+        "ea",
+        "d"
+      ],
+      "phonemes": [
+        "b",
+        "r",
+        "e",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "本词 ea 读 /e/，请结合整词记忆。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "orange": {
+      "meaningZh": "橙子",
+      "graphemes": [
+        "o",
+        "r",
+        "a",
+        "n",
+        "ge"
+      ],
+      "phonemes": [
+        "ɒ",
+        "r",
+        "ɪ",
+        "n",
+        "dʒ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "blue": {
+      "meaningZh": "蓝色",
+      "graphemes": [
+        "b",
+        "l",
+        "ue"
+      ],
+      "phonemes": [
+        "b",
+        "l",
+        "uː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "yellow": {
+      "meaningZh": "黄色",
+      "graphemes": [
+        "y",
+        "e",
+        "ll",
+        "ow"
+      ],
+      "phonemes": [
+        "j",
+        "e",
+        "l",
+        "əʊ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bat": {
+      "meaningZh": "蝙蝠；球棒",
+      "graphemes": [
+        "b",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "b",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "hat": {
+      "meaningZh": "帽子",
+      "graphemes": [
+        "h",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "h",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "mat": {
+      "meaningZh": "垫子",
+      "graphemes": [
+        "m",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "m",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "rat": {
+      "meaningZh": "老鼠",
+      "graphemes": [
+        "r",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "r",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cap": {
+      "meaningZh": "便帽；盖子",
+      "graphemes": [
+        "c",
+        "a",
+        "p"
+      ],
+      "phonemes": [
+        "k",
+        "æ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "tap": {
+      "meaningZh": "轻拍；水龙头",
+      "graphemes": [
+        "t",
+        "a",
+        "p"
+      ],
+      "phonemes": [
+        "t",
+        "æ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "jam": {
+      "meaningZh": "果酱；堵塞",
+      "graphemes": [
+        "j",
+        "a",
+        "m"
+      ],
+      "phonemes": [
+        "dʒ",
+        "æ",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fan": {
+      "meaningZh": "风扇；爱好者",
+      "graphemes": [
+        "f",
+        "a",
+        "n"
+      ],
+      "phonemes": [
+        "f",
+        "æ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "man": {
+      "meaningZh": "男子",
+      "graphemes": [
+        "m",
+        "a",
+        "n"
+      ],
+      "phonemes": [
+        "m",
+        "æ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "pan": {
+      "meaningZh": "平底锅",
+      "graphemes": [
+        "p",
+        "a",
+        "n"
+      ],
+      "phonemes": [
+        "p",
+        "æ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bad": {
+      "meaningZh": "坏的；不好的",
+      "graphemes": [
+        "b",
+        "a",
+        "d"
+      ],
+      "phonemes": [
+        "b",
+        "æ",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sad": {
+      "meaningZh": "难过的",
+      "graphemes": [
+        "s",
+        "a",
+        "d"
+      ],
+      "phonemes": [
+        "s",
+        "æ",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sit": {
+      "meaningZh": "坐",
+      "graphemes": [
+        "s",
+        "i",
+        "t"
+      ],
+      "phonemes": [
+        "s",
+        "ɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "hit": {
+      "meaningZh": "击打",
+      "graphemes": [
+        "h",
+        "i",
+        "t"
+      ],
+      "phonemes": [
+        "h",
+        "ɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fit": {
+      "meaningZh": "合身；健康的",
+      "graphemes": [
+        "f",
+        "i",
+        "t"
+      ],
+      "phonemes": [
+        "f",
+        "ɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "pin": {
+      "meaningZh": "别针；大头针",
+      "graphemes": [
+        "p",
+        "i",
+        "n"
+      ],
+      "phonemes": [
+        "p",
+        "ɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "win": {
+      "meaningZh": "获胜",
+      "graphemes": [
+        "w",
+        "i",
+        "n"
+      ],
+      "phonemes": [
+        "w",
+        "ɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "pig": {
+      "meaningZh": "猪",
+      "graphemes": [
+        "p",
+        "i",
+        "g"
+      ],
+      "phonemes": [
+        "p",
+        "ɪ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "big": {
+      "meaningZh": "大的",
+      "graphemes": [
+        "b",
+        "i",
+        "g"
+      ],
+      "phonemes": [
+        "b",
+        "ɪ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "dig": {
+      "meaningZh": "挖掘",
+      "graphemes": [
+        "d",
+        "i",
+        "g"
+      ],
+      "phonemes": [
+        "d",
+        "ɪ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "hop": {
+      "meaningZh": "蹦跳",
+      "graphemes": [
+        "h",
+        "o",
+        "p"
+      ],
+      "phonemes": [
+        "h",
+        "ɒ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "hot": {
+      "meaningZh": "热的",
+      "graphemes": [
+        "h",
+        "o",
+        "t"
+      ],
+      "phonemes": [
+        "h",
+        "ɒ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "pot": {
+      "meaningZh": "锅；罐",
+      "graphemes": [
+        "p",
+        "o",
+        "t"
+      ],
+      "phonemes": [
+        "p",
+        "ɒ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "top": {
+      "meaningZh": "顶部；顶端",
+      "graphemes": [
+        "t",
+        "o",
+        "p"
+      ],
+      "phonemes": [
+        "t",
+        "ɒ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bug": {
+      "meaningZh": "小虫；程序故障",
+      "graphemes": [
+        "b",
+        "u",
+        "g"
+      ],
+      "phonemes": [
+        "b",
+        "ʌ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "mug": {
+      "meaningZh": "有柄大杯",
+      "graphemes": [
+        "m",
+        "u",
+        "g"
+      ],
+      "phonemes": [
+        "m",
+        "ʌ",
+        "ɡ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bus": {
+      "meaningZh": "公共汽车",
+      "graphemes": [
+        "b",
+        "u",
+        "s"
+      ],
+      "phonemes": [
+        "b",
+        "ʌ",
+        "s"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cut": {
+      "meaningZh": "切；剪",
+      "graphemes": [
+        "c",
+        "u",
+        "t"
+      ],
+      "phonemes": [
+        "k",
+        "ʌ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "run": {
+      "meaningZh": "跑；运行",
+      "graphemes": [
+        "r",
+        "u",
+        "n"
+      ],
+      "phonemes": [
+        "r",
+        "ʌ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fun": {
+      "meaningZh": "乐趣",
+      "graphemes": [
+        "f",
+        "u",
+        "n"
+      ],
+      "phonemes": [
+        "f",
+        "ʌ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "shop": {
+      "meaningZh": "商店；购物",
+      "graphemes": [
+        "sh",
+        "o",
+        "p"
+      ],
+      "phonemes": [
+        "ʃ",
+        "ɒ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "chat": {
+      "meaningZh": "聊天",
+      "graphemes": [
+        "ch",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "tʃ",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "chin": {
+      "meaningZh": "下巴",
+      "graphemes": [
+        "ch",
+        "i",
+        "n"
+      ],
+      "phonemes": [
+        "tʃ",
+        "ɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "thin": {
+      "meaningZh": "薄的；瘦的",
+      "graphemes": [
+        "th",
+        "i",
+        "n"
+      ],
+      "phonemes": [
+        "θ",
+        "ɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "duck": {
+      "meaningZh": "鸭子",
+      "graphemes": [
+        "d",
+        "u",
+        "ck"
+      ],
+      "phonemes": [
+        "d",
+        "ʌ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "kick": {
+      "meaningZh": "踢",
+      "graphemes": [
+        "k",
+        "i",
+        "ck"
+      ],
+      "phonemes": [
+        "k",
+        "ɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "name": {
+      "meaningZh": "名字；命名",
+      "graphemes": [
+        "n",
+        "a_e",
+        "m"
+      ],
+      "phonemes": [
+        "n",
+        "eɪ",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "game": {
+      "meaningZh": "游戏；比赛",
+      "graphemes": [
+        "g",
+        "a_e",
+        "m"
+      ],
+      "phonemes": [
+        "ɡ",
+        "eɪ",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "bike": {
+      "meaningZh": "自行车",
+      "graphemes": [
+        "b",
+        "i_e",
+        "k"
+      ],
+      "phonemes": [
+        "b",
+        "aɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "kite": {
+      "meaningZh": "风筝",
+      "graphemes": [
+        "k",
+        "i_e",
+        "t"
+      ],
+      "phonemes": [
+        "k",
+        "aɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "home": {
+      "meaningZh": "家；在家",
+      "graphemes": [
+        "h",
+        "o_e",
+        "m"
+      ],
+      "phonemes": [
+        "h",
+        "əʊ",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "make": {
+      "meaningZh": "制作；使",
+      "graphemes": [
+        "m",
+        "a_e",
+        "k"
+      ],
+      "phonemes": [
+        "m",
+        "eɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "take": {
+      "meaningZh": "拿；带走",
+      "graphemes": [
+        "t",
+        "a_e",
+        "k"
+      ],
+      "phonemes": [
+        "t",
+        "eɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "late": {
+      "meaningZh": "迟到的；晚的",
+      "graphemes": [
+        "l",
+        "a_e",
+        "t"
+      ],
+      "phonemes": [
+        "l",
+        "eɪ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "five": {
+      "meaningZh": "五",
+      "graphemes": [
+        "f",
+        "i_e",
+        "v"
+      ],
+      "phonemes": [
+        "f",
+        "aɪ",
+        "v"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "time": {
+      "meaningZh": "时间；次数",
+      "graphemes": [
+        "t",
+        "i_e",
+        "m"
+      ],
+      "phonemes": [
+        "t",
+        "aɪ",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "note": {
+      "meaningZh": "笔记；便条",
+      "graphemes": [
+        "n",
+        "o_e",
+        "t"
+      ],
+      "phonemes": [
+        "n",
+        "əʊ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "look": {
+      "meaningZh": "看；外表",
+      "graphemes": [
+        "l",
+        "oo",
+        "k"
+      ],
+      "phonemes": [
+        "l",
+        "ʊ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "food": {
+      "meaningZh": "食物",
+      "graphemes": [
+        "f",
+        "oo",
+        "d"
+      ],
+      "phonemes": [
+        "f",
+        "uː",
+        "d"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cook": {
+      "meaningZh": "烹饪；厨师",
+      "graphemes": [
+        "c",
+        "oo",
+        "k"
+      ],
+      "phonemes": [
+        "k",
+        "ʊ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "train": {
+      "meaningZh": "火车；训练",
+      "graphemes": [
+        "t",
+        "r",
+        "ai",
+        "n"
+      ],
+      "phonemes": [
+        "t",
+        "r",
+        "eɪ",
+        "n"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "play": {
+      "meaningZh": "玩；演奏",
+      "graphemes": [
+        "p",
+        "l",
+        "ay"
+      ],
+      "phonemes": [
+        "p",
+        "l",
+        "eɪ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "day": {
+      "meaningZh": "白天；一天",
+      "graphemes": [
+        "d",
+        "ay"
+      ],
+      "phonemes": [
+        "d",
+        "eɪ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "say": {
+      "meaningZh": "说",
+      "graphemes": [
+        "s",
+        "ay"
+      ],
+      "phonemes": [
+        "s",
+        "eɪ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "way": {
+      "meaningZh": "方法；道路",
+      "graphemes": [
+        "w",
+        "ay"
+      ],
+      "phonemes": [
+        "w",
+        "eɪ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sheep": {
+      "meaningZh": "绵羊",
+      "graphemes": [
+        "sh",
+        "ee",
+        "p"
+      ],
+      "phonemes": [
+        "ʃ",
+        "iː",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "feet": {
+      "meaningZh": "脚（foot 的复数）",
+      "graphemes": [
+        "f",
+        "ee",
+        "t"
+      ],
+      "phonemes": [
+        "f",
+        "iː",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "see": {
+      "meaningZh": "看见",
+      "graphemes": [
+        "s",
+        "ee"
+      ],
+      "phonemes": [
+        "s",
+        "iː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sea": {
+      "meaningZh": "海",
+      "graphemes": [
+        "s",
+        "ea"
+      ],
+      "phonemes": [
+        "s",
+        "iː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "team": {
+      "meaningZh": "队；团队",
+      "graphemes": [
+        "t",
+        "ea",
+        "m"
+      ],
+      "phonemes": [
+        "t",
+        "iː",
+        "m"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "sing": {
+      "meaningZh": "唱",
+      "graphemes": [
+        "s",
+        "i",
+        "ng"
+      ],
+      "phonemes": [
+        "s",
+        "ɪ",
+        "ŋ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "think": {
+      "meaningZh": "想；认为",
+      "graphemes": [
+        "th",
+        "i",
+        "n",
+        "k"
+      ],
+      "phonemes": [
+        "θ",
+        "ɪ",
+        "ŋ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "this": {
+      "meaningZh": "这；这个",
+      "graphemes": [
+        "th",
+        "i",
+        "s"
+      ],
+      "phonemes": [
+        "ð",
+        "ɪ",
+        "s"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "that": {
+      "meaningZh": "那；那个",
+      "graphemes": [
+        "th",
+        "a",
+        "t"
+      ],
+      "phonemes": [
+        "ð",
+        "æ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "those": {
+      "meaningZh": "那些",
+      "graphemes": [
+        "th",
+        "o_e",
+        "s"
+      ],
+      "phonemes": [
+        "ð",
+        "əʊ",
+        "z"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "wish": {
+      "meaningZh": "希望；愿望",
+      "graphemes": [
+        "w",
+        "i",
+        "sh"
+      ],
+      "phonemes": [
+        "w",
+        "ɪ",
+        "ʃ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "shirt": {
+      "meaningZh": "衬衫",
+      "graphemes": [
+        "sh",
+        "ir",
+        "t"
+      ],
+      "phonemes": [
+        "ʃ",
+        "ɜː",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "shut": {
+      "meaningZh": "关上",
+      "graphemes": [
+        "sh",
+        "u",
+        "t"
+      ],
+      "phonemes": [
+        "ʃ",
+        "ʌ",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "fresh": {
+      "meaningZh": "新鲜的",
+      "graphemes": [
+        "f",
+        "r",
+        "e",
+        "sh"
+      ],
+      "phonemes": [
+        "f",
+        "r",
+        "e",
+        "ʃ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "cheese": {
+      "meaningZh": "奶酪",
+      "graphemes": [
+        "ch",
+        "ee",
+        "se"
+      ],
+      "phonemes": [
+        "tʃ",
+        "iː",
+        "z"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "chip": {
+      "meaningZh": "薄片；芯片",
+      "graphemes": [
+        "ch",
+        "i",
+        "p"
+      ],
+      "phonemes": [
+        "tʃ",
+        "ɪ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "chop": {
+      "meaningZh": "切；剁",
+      "graphemes": [
+        "ch",
+        "o",
+        "p"
+      ],
+      "phonemes": [
+        "tʃ",
+        "ɒ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "thing": {
+      "meaningZh": "事情；东西",
+      "graphemes": [
+        "th",
+        "i",
+        "ng"
+      ],
+      "phonemes": [
+        "θ",
+        "ɪ",
+        "ŋ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "ring": {
+      "meaningZh": "戒指；响铃",
+      "graphemes": [
+        "r",
+        "i",
+        "ng"
+      ],
+      "phonemes": [
+        "r",
+        "ɪ",
+        "ŋ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "king": {
+      "meaningZh": "国王",
+      "graphemes": [
+        "k",
+        "i",
+        "ng"
+      ],
+      "phonemes": [
+        "k",
+        "ɪ",
+        "ŋ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "black": {
+      "meaningZh": "黑色；黑的",
+      "graphemes": [
+        "b",
+        "l",
+        "a",
+        "ck"
+      ],
+      "phonemes": [
+        "b",
+        "l",
+        "æ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "clock": {
+      "meaningZh": "钟",
+      "graphemes": [
+        "c",
+        "l",
+        "o",
+        "ck"
+      ],
+      "phonemes": [
+        "k",
+        "l",
+        "ɒ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "quick": {
+      "meaningZh": "快的",
+      "graphemes": [
+        "qu",
+        "i",
+        "ck"
+      ],
+      "phonemes": [
+        "kw",
+        "ɪ",
+        "k"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "rainbow": {
+      "meaningZh": "彩虹",
+      "graphemes": [
+        "r",
+        "ai",
+        "n",
+        "b",
+        "ow"
+      ],
+      "phonemes": [
+        "r",
+        "eɪ",
+        "n",
+        "b",
+        "əʊ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "goal": {
+      "meaningZh": "目标；进球",
+      "graphemes": [
+        "g",
+        "oa",
+        "l"
+      ],
+      "phonemes": [
+        "ɡ",
+        "əʊ",
+        "l"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "coach": {
+      "meaningZh": "教练；长途车",
+      "graphemes": [
+        "c",
+        "oa",
+        "ch"
+      ],
+      "phonemes": [
+        "k",
+        "əʊ",
+        "tʃ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "toast": {
+      "meaningZh": "烤面包；祝酒",
+      "graphemes": [
+        "t",
+        "oa",
+        "s",
+        "t"
+      ],
+      "phonemes": [
+        "t",
+        "əʊ",
+        "s",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "coast": {
+      "meaningZh": "海岸",
+      "graphemes": [
+        "c",
+        "oa",
+        "s",
+        "t"
+      ],
+      "phonemes": [
+        "k",
+        "əʊ",
+        "s",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "net": {
+      "meaningZh": "网；球网",
+      "graphemes": [
+        "n",
+        "e",
+        "t"
+      ],
+      "phonemes": [
+        "n",
+        "e",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "wool": {
+      "meaningZh": "羊毛；毛线",
+      "graphemes": [
+        "w",
+        "oo",
+        "l"
+      ],
+      "phonemes": [
+        "w",
+        "ʊ",
+        "l"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "wrap": {
+      "meaningZh": "包裹；裹住",
+      "graphemes": [
+        "wr",
+        "a",
+        "p"
+      ],
+      "phonemes": [
+        "r",
+        "æ",
+        "p"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "wrist": {
+      "meaningZh": "手腕",
+      "graphemes": [
+        "wr",
+        "i",
+        "s",
+        "t"
+      ],
+      "phonemes": [
+        "r",
+        "ɪ",
+        "s",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "字母名称与组合读音分开学习，请听分组后连成整词的示范。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "though": {
+      "meaningZh": "尽管；不过",
+      "graphemes": [
+        "th",
+        "ough"
+      ],
+      "phonemes": [
+        "ð",
+        "əʊ"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "对照 though、through、thought、enough，ough 的读法随单词变化。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "through": {
+      "meaningZh": "穿过；通过",
+      "graphemes": [
+        "th",
+        "r",
+        "ough"
+      ],
+      "phonemes": [
+        "θ",
+        "r",
+        "uː"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "through 中的 ough 读 /uː/，对照 though 和 thought 听。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "thought": {
+      "meaningZh": "想法；think 的过去式",
+      "graphemes": [
+        "th",
+        "ough",
+        "t"
+      ],
+      "phonemes": [
+        "θ",
+        "ɔː",
+        "t"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "thought 中的 ough 读 /ɔː/，末尾 t 要发音。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    },
+    "enough": {
+      "meaningZh": "足够的；足够地",
+      "graphemes": [
+        "e",
+        "n",
+        "ough"
+      ],
+      "phonemes": [
+        "ɪ",
+        "n",
+        "ʌf"
+      ],
+      "teachingType": "pattern",
+      "teachingNote": "enough 的重音在后一个音节，ough 读 /ʌf/。",
+      "reviewStatus": "CURATED_SYNTHETIC",
+      "source": "本项目教学释义与分组编排；eSpeak NG 英式合成示范；资源可反馈核对"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+The WAV recordings in this directory are derived from individual English pronunciation
+recordings on Wikimedia Commons. For each word, recordings.json identifies the
+author, original file description page, source-file SHA-1, regional variety,
+license name and license URL. Each WAV is distributed under the license of its
+original recording. Changes consist of conversion to 22,050 Hz, mono 16-bit PCM
+WAV. The voice and speed have not been intentionally edited.
+
+To locate the credit for a recording, remove the .wav extension and look up that
+key in recordings.json. The dictionary also displays these credits in the entry.

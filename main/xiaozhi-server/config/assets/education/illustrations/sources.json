@@ -1,0 +1,294 @@
+{
+  "repository": "https://github.com/googlefonts/noto-emoji",
+  "commit": "99701e07d3d1fe1bdbcdb14964547f0fd592966f",
+  "files": [
+    {
+      "word": "cat",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f408.png",
+      "sha256": "096b49d4bfae56cb6f08ea8d31c7ee6f92d5933f28e8ef61d58f05e22ee774f4",
+      "emoji": "1f408"
+    },
+    {
+      "word": "ship",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f6a2.png",
+      "sha256": "d2d9640dbe05fdaf519e4b38cc9f65be315a749bff7f79b657f62e404932010d",
+      "emoji": "1f6a2"
+    },
+    {
+      "word": "book",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f4d6.png",
+      "sha256": "0bf092aaf2eb67d821e12b8dd95d7f9f9fe165bf89cbbe98f53b1e03f9c20379",
+      "emoji": "1f4d6"
+    },
+    {
+      "word": "fish",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f41f.png",
+      "sha256": "64170ffc41e71265a4566304ddc61c6c9f53f3ef0dae30d34f5aad043f1eea28",
+      "emoji": "1f41f"
+    },
+    {
+      "word": "dog",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f415.png",
+      "sha256": "6a46719a9c975c520f352f1ce4609d1658a7b337285f5e94ce29312da6ef76a4",
+      "emoji": "1f415"
+    },
+    {
+      "word": "sun",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f31e.png",
+      "sha256": "c77d1439e7e291a4ba1d9d7dd7f758809678cc59f31abee41ae0aa95582fe1c4",
+      "emoji": "1f31e"
+    },
+    {
+      "word": "moon",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f319.png",
+      "sha256": "1f8c7b12f29e745e72f8c90cf1cedcc3dad3176ce840e899affb7507f6b233ff",
+      "emoji": "1f319"
+    },
+    {
+      "word": "pen",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f58b.png",
+      "sha256": "734b06e77ebede5e42567796fba7190e672067f531d6f0d83904bcbee66a0d97",
+      "emoji": "1f58b"
+    },
+    {
+      "word": "red",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f534.png",
+      "sha256": "0eec80e1a7f3dc3bcf898f70a75211493e4ef5f2372b4ca013e8292564c4ff6a",
+      "emoji": "1f534"
+    },
+    {
+      "word": "green",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f7e2.png",
+      "sha256": "e9a6f5d46d586e7ee6f4f315bf536fafdb0bdbe6cb51a5deea1d0842e5ee5de1",
+      "emoji": "1f7e2"
+    },
+    {
+      "word": "tree",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f333.png",
+      "sha256": "d618e62abeffe30996bf3bcda6c7ba4868fe77ed15ec6bbc74107ce79d37e329",
+      "emoji": "1f333"
+    },
+    {
+      "word": "map",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f5fa.png",
+      "sha256": "bee00084d9e5c246ff3e65ed40501decdc9a41157b0a782de5a85fa424d2ac44",
+      "emoji": "1f5fa"
+    },
+    {
+      "word": "cake",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f370.png",
+      "sha256": "e32a6770401e97bce87554a55d6d5463b5c98100944e9e80fb3b37ba93c93852",
+      "emoji": "1f370"
+    },
+    {
+      "word": "rain",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f327.png",
+      "sha256": "de44a2d817f31341085a3c51b09ff4f5f9e9d6dbb8867db8c059a04f5516e10b",
+      "emoji": "1f327"
+    },
+    {
+      "word": "bird",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f426.png",
+      "sha256": "d64fffb967389d61fb72514d4557bb8054cf16ae9285778101f7eac87b65f18e",
+      "emoji": "1f426"
+    },
+    {
+      "word": "school",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f3eb.png",
+      "sha256": "ac29f655a67f7e6e33ad3b6b8b840b89c086b40059b0c600bc801d8fcc509a4b",
+      "emoji": "1f3eb"
+    },
+    {
+      "word": "apple",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f34e.png",
+      "sha256": "8d7efa8b2352bce103c3de55bcc6eceb0faa0dd9f2f54adc6e21534eea99406a",
+      "emoji": "1f34e"
+    },
+    {
+      "word": "water",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f4a7.png",
+      "sha256": "f523b07e40891a9765bac75766fc426c4cbcf405eaf9bde95a2657971755a463",
+      "emoji": "1f4a7"
+    },
+    {
+      "word": "friend",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f91d.png",
+      "sha256": "ece70d50775522b067df9824e0288a167cc240c08c679805be060936b2a52df8",
+      "emoji": "1f91d"
+    },
+    {
+      "word": "evidence",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f50d.png",
+      "sha256": "b101d9b1dce9fee7d8b3270de1141fe87bf921518e4482df419fefb026e0df45",
+      "emoji": "1f50d"
+    },
+    {
+      "word": "family",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f46a.png",
+      "sha256": "b7db9a220a643d0f893e36c20b2dd57c8b63c00e9b8d1f57903b9aed544d0310",
+      "emoji": "1f46a"
+    },
+    {
+      "word": "happy",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f60a.png",
+      "sha256": "784c957be9d0b6666fc7893834fef7695a7f692b5fecaed1bbb0e7ddc3c2c143",
+      "emoji": "1f60a"
+    },
+    {
+      "word": "banana",
+      "emoji": "1f34c",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f34c.png",
+      "sha256": "2753366e0877a0aef1437e2e1870400767f71747ebe828eb7dfcea4ab4278fcd"
+    },
+    {
+      "word": "rabbit",
+      "emoji": "1f407",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f407.png",
+      "sha256": "d04d27f0e8fa968c96c1309aadf924816eaecb408f3a53536dc919175563408e"
+    },
+    {
+      "word": "elephant",
+      "emoji": "1f418",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f418.png",
+      "sha256": "ae577a32ebb75efe61947fbb3a231315fdf994bbae0626cb56b48de87d0d17c1"
+    },
+    {
+      "word": "window",
+      "emoji": "1fa9f",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1fa9f.png",
+      "sha256": "f94d490c87a46ebe5794eb1b57f26ce214348a670402f4047dd7c83c5e68053f"
+    },
+    {
+      "word": "ball",
+      "emoji": "26bd",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u26bd.png",
+      "sha256": "517e3321dbfec323eb9327dd3f5bddfc11a513705b51bef9af368107dbede1b7"
+    },
+    {
+      "word": "car",
+      "emoji": "1f697",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f697.png",
+      "sha256": "4ea67660883cc63adb17d34b44a340be15ad85745d785991742d7dbad1f12f83"
+    },
+    {
+      "word": "chair",
+      "emoji": "1fa91",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1fa91.png",
+      "sha256": "452f3762ef65ded077c1101cba65e88ea82fff1df477c185dcc1a8f7512290ab"
+    },
+    {
+      "word": "house",
+      "emoji": "1f3e0",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f3e0.png",
+      "sha256": "4a0915a7c2fc04fcc742e64a7d4424e528dad7b4782be67a10b590992bee2822"
+    },
+    {
+      "word": "hand",
+      "emoji": "270b",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u270b.png",
+      "sha256": "9aff204c2de5072623df7eae25bc971b09cb2d8a3b15c6cdc5d7b6e2bf30d1ab"
+    },
+    {
+      "word": "foot",
+      "emoji": "1f9b6",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f9b6.png",
+      "sha256": "bcb1070903553f4c1d8b8fcc31ec8db2af84a1504dd1c6d51598a48e7c5db435"
+    },
+    {
+      "word": "eye",
+      "emoji": "1f441",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f441.png",
+      "sha256": "736030e82f920c62641bcb97b17cd7b509029d763ad297fbb87afb674e5c55a4"
+    },
+    {
+      "word": "ear",
+      "emoji": "1f442",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f442.png",
+      "sha256": "e7d9b352c32438c791e771ce56097972809bd8a978e918c10959c92ef7a2d226"
+    },
+    {
+      "word": "nose",
+      "emoji": "1f443",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f443.png",
+      "sha256": "eb6c684943299e0d4f1cb5467475f12edee9cb6e1eb1d11670d26266e77dba04"
+    },
+    {
+      "word": "mouth",
+      "emoji": "1f444",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f444.png",
+      "sha256": "90016aa810b27c0324b783c1bbd241e64dd40ac81db39d5d17772623eb054a39"
+    },
+    {
+      "word": "head",
+      "emoji": "1f5e3",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f5e3.png",
+      "sha256": "bca360d5c583f823d35b66acdd0ef9576559cad649d4e0366ec99f5174e24027"
+    },
+    {
+      "word": "bed",
+      "emoji": "1f6cf",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f6cf.png",
+      "sha256": "9ea076709d12bb4f5adc2d1aba7cba0a80bd868588f20500b6a9ee1b3ab8e949"
+    },
+    {
+      "word": "door",
+      "emoji": "1f6aa",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f6aa.png",
+      "sha256": "38af01c1bd50ee0b2630f2c7d23ed6c74168a8cb3245ce98eb57d58425c5f802"
+    },
+    {
+      "word": "bag",
+      "emoji": "1f45c",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f45c.png",
+      "sha256": "03416352ed8234818e7101bb34da18f4f5a091e031573455492ab0a9f8a5d9d4"
+    },
+    {
+      "word": "box",
+      "emoji": "1f4e6",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f4e6.png",
+      "sha256": "02497073f64f479301985122ce5eb9e435b4153ac114d392271913c878cd40aa"
+    },
+    {
+      "word": "fox",
+      "emoji": "1f98a",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f98a.png",
+      "sha256": "0f7730ca357c0386239a4ff3431f1fb16c25ad1eec3c715f53f4d9a7a72c37ce"
+    },
+    {
+      "word": "cup",
+      "emoji": "2615",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u2615.png",
+      "sha256": "935f15a04ff24911bef524216559dfb5314a818fdfbd50064273c3d7fecaea35"
+    },
+    {
+      "word": "milk",
+      "emoji": "1f95b",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f95b.png",
+      "sha256": "8d8ae2f926acfbdcc21e9dc579b55ae116478e944298bc5e13bd08de7e770b6c"
+    },
+    {
+      "word": "bread",
+      "emoji": "1f35e",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f35e.png",
+      "sha256": "f719b760a8295bdf8858216f69bec489ce44d748964695da6d77490ca9e92aee"
+    },
+    {
+      "word": "orange",
+      "emoji": "1f34a",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f34a.png",
+      "sha256": "4ea118ba6b38059d3a83d6135591e2989cef1340ef14299cae791eb96209a4bf"
+    },
+    {
+      "word": "blue",
+      "emoji": "1f535",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f535.png",
+      "sha256": "614e4847d4740d118ec6396a68836ec7725c5cb6eecfe88a86a999362ebd26c7"
+    },
+    {
+      "word": "yellow",
+      "emoji": "1f7e1",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/png/128/emoji_u1f7e1.png",
+      "sha256": "df7f223cfc250b2789e0268889b5eaf199afa2216320a1304fa300ca657fafac"
+    }
+  ]
+}

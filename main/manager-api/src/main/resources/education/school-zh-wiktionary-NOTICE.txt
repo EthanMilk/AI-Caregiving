@@ -1,0 +1,6 @@
+School dictionary supplement. Selected exact Mandarin entry glosses by Chinese Wiktionary contributors, from Wiktextract by Tatu Ylonen.
+zhwiktionary 2026-11-01 / Wiktextract 2026-11-02
+https://kaikki.org/zhwiktionary/rawdata.html
+Source SHA-256: 600f8dd8050369d614cd39c17d12ab24b8ce8b8bf97c7275f424ace0417220ea
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Selected senses, with bounded text and whitespace normalized. Simplified headword aliases follow exact CC-CEDICT pairs. Original entry link and source form are exposed in the dictionary response.

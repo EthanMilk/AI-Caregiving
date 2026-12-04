@@ -1,0 +1,1 @@
+Food: Suzana Assets https://suzana-assets.itch.io/16x16-fruits-icons and ghostpixxells https://ghostpixxells.itch.io/pixelfood. Used in application only; original packs are not distributed as an asset pack. See config/assets/pet for provenance and licenses. Otto reference: MIT, 小鹏 (2025). Eating frames: built-in imagegen.

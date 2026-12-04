@@ -1,0 +1,8 @@
+Contextual Mandarin words recorded by Yue Tan, SWAC / Shtooka. Collection by Hugo Lopez / audio-cmn. CC BY-SA. Converted from MP3 to mono 16 kHz PCM WAV. The recordings contain the full example words.
+https://github.com/hugolpz/audio-cmn
+
+le5 算了 https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/cmn-%E7%AE%97%E4%BA%86.mp3 SHA-256 6a3799c2d478fea39aa64b97094757e22b55fc629c9214f53fcf4969df4a0818
+men5 我们 https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/cmn-%E6%88%91%E4%BB%AC.mp3 SHA-256 697e456c852d9725105d93cef3335375ba5b765ebab668b12049ef0aaf90f6fd
+de5 是的 https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/cmn-%E6%98%AF%E7%9A%84.mp3 SHA-256 ec1268cb896473896bb96d4099d0ab34e0a95ba4c7e588ed50a874624285a4a4
+zi5 孩子 https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/cmn-%E5%AD%A9%E5%AD%90.mp3 SHA-256 8fb6e7fbb587d3f7a36089fdc391a8683ea69cdee2bf10f35a3f973609d3e337
+me5 什么 https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/cmn-%E4%BB%80%E4%B9%88.mp3 SHA-256 dd73ff09634e9ad27992e2a671a10807463c67263b3ab328578f2f77947d5615

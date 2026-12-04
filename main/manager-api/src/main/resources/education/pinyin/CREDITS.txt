@@ -1,0 +1,1 @@
+Mandarin syllable recordings: Chen Wang. Collection: Hugo Lopez / audio-cmn. CC-BY-SA, as stated in upstream README. Converted from 64k MP3 to mono 16kHz PCM WAV; see sources.json for pinned source and hashes.

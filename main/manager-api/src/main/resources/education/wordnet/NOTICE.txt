@@ -1,0 +1,9 @@
+English definitions, examples and available phonetic transcriptions from Open English
+Wordnet 2025, derived from Princeton WordNet. Attribution: Princeton WordNet and
+the Open English Wordnet team. Upstream: https://en-word.net/downloads
+Release: https://github.com/globalwordnet/english-wordnet/releases/tag/2025-edition
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) and the upstream
+Princeton WordNet notice. The complete upstream terms are included in LICENSE.md.
+This application selects supported headwords, normalizes lookup keys, preserves
+the original headwords on senses, includes up to two examples per sense, and
+packages the data into compressed index and lookup files.
