@@ -91,6 +91,10 @@
         <div class="equipment-management" :class="{ 'active-tab': $route.path === '/learning' }" @click="navigateContext('/learning')">
           <i class="el-icon-reading" aria-hidden="true" style="margin-right:8px"></i><span class="nav-text">学习中心</span>
         </div>
+        <router-link class="equipment-management" :class="{ 'active-tab': $route.path === '/mall' && $route.query.view !== 'admin' }"
+          :to="mallLocation" style="text-decoration:none">
+          <i class="el-icon-goods" aria-hidden="true" style="margin-right:8px"></i><span class="nav-text">积分商城</span>
+        </router-link>
         <router-link v-if="mallOperator" class="equipment-management" :class="{ 'active-tab': $route.path === '/mall' && $route.query.view === 'admin' }"
           :to="{path:'/mall',query:{view:'admin'}}">
           <i class="el-icon-setting" aria-hidden="true" style="margin-right:8px"></i><span class="nav-text">商城运营</span>
@@ -243,6 +247,10 @@ export default {
       }),
       userInfo: (state) => state.userInfo,
     }),
+    mallLocation() {
+      const { familyId, childId, agentId } = contextQuery(this.$store);
+      return { path: '/mall', query: { familyId, childId, agentId } };
+    },
     // 获取当前语言
     currentLanguage() {
       return i18n.locale || "zh_CN";
