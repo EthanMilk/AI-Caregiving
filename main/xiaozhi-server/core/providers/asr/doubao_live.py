@@ -26,8 +26,6 @@ class LiveCapture:
         self.interruption = interruption
         self.definite_end = None
         self.complete_question = complete_question
-        self.whole_question = False
-        self.legacy_question = False
         self.quiet_samples = 0
         self.last_voice = None
         self.capture_contiguous = True
@@ -38,7 +36,6 @@ class LiveCapture:
         self.input_review = None
         self.review_attempted = False
         self.review_reason = 'NO_INTERIM_RESULT'
-        self.rejected_question = None
         self.scope_pending_question = None
         self.late_scope_retry_at = 0.
         self.audio = bytearray()
@@ -63,11 +60,12 @@ class LiveCapture:
         if ((previous_voice is not None and self.last_voice != previous_voice)
                 or not self.capture_contiguous):
             self.definite_end = self.partial = None
+            if self.review_attempted:
+                self.review_attempted = False
+                self.review_reason = 'SPEECH_CONTINUED'
             if self.input_review is not None:
                 self.input_review.discard()
                 self.input_review = None
-                self.review_attempted = False
-                self.review_reason = 'SPEECH_CONTINUED'
         self.quiet_samples = quiet_samples
         self.sendable = max(0, len(self.audio) - max(0, quiet_samples - TRANSCRIPTION_TAIL_SAMPLES) * 2)
         self._prepare_review()
@@ -119,12 +117,8 @@ class LiveCapture:
             if not self.review_attempted:
                 self.review_reason = 'UNCOVERED_TRANSCRIPT'
             return
-        text, whole = text.strip(), whole.strip()
-        from core.utils.s31_streaming_input import standalone_question
-        self.legacy_question = len(text) >= 4 and (text.endswith(('？', '?', '吗', '嗎', '呢'))
-                                                   or standalone_question(text.rstrip('。')))
-        self.whole_question = bool(self.complete_question and self.complete_question(whole))
-        complete = self.whole_question or self.legacy_question
+        whole = whole.strip()
+        complete = bool(self.complete_question and self.complete_question(whole))
         end_sample = (self.first_sample + end * 16) & CLOCK_MASK
         definite = all(item.get('definite') is True for item in utterances)
         self.definite_end = end_sample if complete and definite else None
@@ -132,7 +126,9 @@ class LiveCapture:
         if self.input_review is not None and self.input_review.text != whole:
             self.input_review.discard()
             self.input_review = None
-            self.review_attempted = False
+            # A revised hypothesis must wait for the final transcript unless
+            # the microphone captures a new continuation of the utterance.
+            self.review_reason = 'TRANSCRIPT_REVISED'
         if self.partial is None and not self.review_attempted:
             self.review_reason = 'INCOMPLETE_SEGMENT'
         self._prepare_review()
@@ -145,7 +141,10 @@ class LiveCapture:
         if not words or not self.current():
             self.review_reason = 'TURN_NOT_CURRENT'
             return
-        if self.quiet_samples < (1024 if definite else 2048):
+        if not definite:
+            self.review_reason = 'AWAITING_DEFINITE'
+            return
+        if self.quiet_samples < 1024:
             self.review_reason = 'AWAITING_QUIET'
             return
         if not self.capture_contiguous or self.last_voice is None:
@@ -158,15 +157,12 @@ class LiveCapture:
             self.review_reason = 'BOUNDARY_TOO_FAR'
             return
         now = time.monotonic()
-        if (words == self.rejected_question
-                or words == self.scope_pending_question and now < self.late_scope_retry_at):
+        if words == self.scope_pending_question and now < self.late_scope_retry_at:
             return
         ticket, self.review_reason = self.review_candidate(words)
         if ticket is not None:
             self.review_attempted = True
             self.input_review = ticket
-        elif self.review_reason == 'QUESTION_RULE':
-            self.rejected_question = words
         else:
             # The bound policy may still be loading. Retry on a later audio event.
             self.scope_pending_question = words
@@ -191,13 +187,11 @@ class LiveCapture:
         delta = self._clock_delta(self.definite_end, last_voice)
         if acoustic_end is not None:
             uploaded_end = (self.first_sample + self.uploaded // 2) & CLOCK_MASK
-            return (self.whole_question and self.interruption is None and self.last_voice == last_voice
+            return (self.interruption is None and self.last_voice == last_voice
                     and self._clock_delta(uploaded_end, last_voice) >= TRANSCRIPTION_TAIL_SAMPLES
                     and self._clock_delta(self.definite_end, acoustic_end) >= -512
                     and (abs(delta) <= BOUNDARY_TOLERANCE_SAMPLES
                          or self._uploaded_quiet_end(delta, last_voice, True)))
-        if not self.legacy_question:
-            return False
         return (abs(delta) <= BOUNDARY_TOLERANCE_SAMPLES
                 or self._uploaded_quiet_end(delta, last_voice, True))
 

@@ -20,10 +20,11 @@ public class DeviceDiagnosticsService {
     private final ObjectMapper json;
     private final DeviceService devices;
     private static final Set<String> STATES = Set.of("CONNECTING", "READY", "DISCONNECTED");
-    private static final Set<String> REASONS = Set.of("CLIENT_CLOSED", "NORMAL_CLOSE", "IDLE_TIMEOUT", "HEARTBEAT_TIMEOUT", "TURN_TIMEOUT", "INIT_FAILED", "CONNECTION_LOST", "SERVER_SHUTDOWN", "INTERNAL_ERROR", "AUTH_REVOKED", "AUTH_UNAVAILABLE");
+    private static final Set<String> REASONS = Set.of("CLIENT_CLOSED", "NORMAL_CLOSE", "USER_ENDED_DIALOGUE", "IDLE_TIMEOUT", "HEARTBEAT_TIMEOUT", "TURN_TIMEOUT", "INIT_FAILED", "CONNECTION_LOST", "SERVER_SHUTDOWN", "INTERNAL_ERROR", "AUTH_REVOKED", "AUTH_UNAVAILABLE");
     private static final Set<String> CODES = Set.of("ASR_FAILED", "ASR_EMPTY", "LLM_FAILED", "TTS_FAILED", "NO_AUDIO", "POLICY_UNAVAILABLE", "REPLY_RECORD_FAILED", "INIT_FAILED", "HEARTBEAT_TIMEOUT", "TURN_TIMEOUT", "CONNECTION_LOST", "INTERNAL_ERROR", "DIAGNOSTICS_RECOVERED", "DEVICE_COMMAND_FAILED");
     private static final Set<String> METRICS = Set.of("captureMs", "vadQuietMs", "endpointToFirstPacketMs", "vadMs", "asrQueueMs", "asrMs", "routingQueueMs", "policyMs", "llmFirstTokenMs", "llmToTtsMs", "ttsFirstPacketMs", "firstPacketMs", "totalMs");
-    private static final Set<String> OUTCOMES = Set.of("SENT", "INTERRUPTED", "ERROR", "DISCONNECTED", "NO_AUDIO");
+    private static final Set<String> OUTCOMES = Set.of("SENT", "COMPLETED", "INTERRUPTED", "ERROR", "DISCONNECTED", "NO_AUDIO",
+            "INPUT_REVIEW_TIMEOUT", "OUTPUT_REVIEW_TIMEOUT", "FIRST_ANSWER_TIMEOUT");
     private static final Set<String> VOICES = Set.of(
             "alex", "anna", "bella", "benjamin", "charles", "claire", "david", "diana");
     private static final Pattern EDGE_VOICE = Pattern.compile(
@@ -151,7 +152,7 @@ public class DeviceDiagnosticsService {
                 }
             }
             String replyKind = e.replyKind() == null ? "UNKNOWN" : e.replyKind();
-            if (!Set.of("MODEL","FIXED","FALLBACK","UNKNOWN","CONTROL","EDUCATION").contains(replyKind)) throw new RenException("回复类型无效");
+            if (!Set.of("MODEL","FIXED","FALLBACK","UNKNOWN","CONTROL","EDUCATION","STANDBY","END_CHAT").contains(replyKind)) throw new RenException("回复类型无效");
             body.put("source",e.source()); body.put("outcome",e.outcome()); body.put("durations",metrics); body.put("replyKind",replyKind);
             if ("CLOUD_TTS".equals(e.audioSource()) && "zh_female_vv_uranus_bigtts".equals(e.voice()))
                 body.put("voice", "Vivi 2.0");
@@ -289,12 +290,14 @@ public class DeviceDiagnosticsService {
         long interruptedBefore=0, interruptedAfter=0, interruptedSent=0, errors=0;
         List<Long> measured = new ArrayList<>();
         for (var turn : turns) {
-            if ("NO_AUDIO".equals(turn.get("outcome"))) silent++;
+            String outcome = String.valueOf(turn.get("outcome"));
+            boolean timedOut = outcome.endsWith("_TIMEOUT");
             boolean wrote = Boolean.TRUE.equals(turn.get("outputWritten")) || turn.get("deviceWriteMs") instanceof Number;
             boolean sent = turn.get("durations") instanceof Map<?,?> d && d.get("firstPacketMs") instanceof Number;
+            if ("NO_AUDIO".equals(outcome) || timedOut && !sent && !wrote) silent++;
             if (!sent && !wrote) noStart++;
-            if ("ERROR".equals(turn.get("outcome"))) errors++;
-            if ("INTERRUPTED".equals(turn.get("outcome"))) {
+            if ("ERROR".equals(outcome) || timedOut) errors++;
+            if ("INTERRUPTED".equals(outcome)) {
                 if (wrote) interruptedAfter++;
                 else if (sent) interruptedSent++;
                 else interruptedBefore++;

@@ -7,7 +7,6 @@ import threading
 import time
 import uuid
 import math
-import re
 from collections import OrderedDict, deque
 
 import httpx
@@ -18,6 +17,12 @@ PUBLIC_TTS_VOICES = frozenset({
     'zh_female_vv_uranus_bigtts',
 })
 EDGE_TTS_VOICE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z]{2,16}){1,3}-[A-Z][A-Za-z0-9]{0,37}Neural')
+FIRST_ANSWER_BUDGET_S = 5.0
+FIRST_AUDIO_RESERVE_S = 0.5
+
+
+def first_answer_review_deadline(origin):
+    return None if origin is None else origin + FIRST_ANSWER_BUDGET_S - FIRST_AUDIO_RESERVE_S
 
 
 def diagnostic(conn, method, *args):
@@ -297,7 +302,10 @@ class ConnectionDiagnostics:
                 return
             if sentence:
                 self.turn["sentence"] = sentence
-            reply_kinds = {"model_request": "MODEL", "fixed_reply": "FIXED", "fallback_reply": "FALLBACK", "device_reply": "CONTROL", "education_reply": "EDUCATION"}
+            reply_kinds = {"ordinary_reply": "MODEL", "model_request": "MODEL",
+                           "fixed_reply": "FIXED", "fallback_reply": "FALLBACK", "arithmetic_answer": "ARITHMETIC",
+                           "device_reply": "CONTROL", "education_reply": "EDUCATION",
+                           "standby_reply": "STANDBY", "end_chat": "END_CHAT"}
             if stage in reply_kinds:
                 self.turn["replyKind"] = reply_kinds[stage]
             if stage in marks:
@@ -319,6 +327,33 @@ class ConnectionDiagnostics:
                 if 'asr_queued' in marks:
                     durations['endpointToFirstPacketMs'] = max(0, round((marks[stage]-marks['asr_queued'])*1000))
             return True
+
+    def first_review_deadline(self, sentence=None, capture=False):
+        with self.lock:
+            if capture:
+                origin = self.voice_at
+            elif (self.turn and self.turn['source'] == 'AUDIO'
+                    and self.turn.get('sentence') in (None, sentence)
+                    and self.turn['marks'].get('origin_kind') != 'UNKNOWN'
+                    and not self.turn['marks'].get('challengeMs')):
+                origin = self.turn['marks']['origin']
+            else:
+                return None
+            return first_answer_review_deadline(origin)
+
+    def terminal_outcome(self, sentence, outcome):
+        with self.lock:
+            if self.turn and self.turn.get('sentence') == sentence:
+                self.turn['terminal_outcome'] = outcome
+
+    def pending_first_audio_deadline(self, sentence):
+        with self.lock:
+            if not self.turn or self.turn.get('sentence') != sentence:
+                return None
+            marks = self.turn['marks']
+            if ('first_answer_budget' in marks and 'first_audio' not in marks
+                    and 'terminal_outcome' not in self.turn):
+                return marks['origin'] + FIRST_ANSWER_BUDGET_S
 
     def formal_capture_sample(self, sentence):
         with self.lock:
@@ -419,7 +454,9 @@ class ConnectionDiagnostics:
             turn = self.turn
             turn["durations"]["totalMs"] = max(0, round((self.clock()-turn["marks"]["origin"])*1000))
             # A TTS stop without any audio is not a successful audio reply.
-            turn["outcome"] = "NO_AUDIO" if outcome == "SENT" and "first_audio" not in turn["marks"] else outcome
+            if outcome == "SENT":
+                outcome = turn.get('terminal_outcome', 'SENT' if 'first_audio' in turn['marks'] else 'NO_AUDIO')
+            turn["outcome"] = outcome
             if turn.get('source') == 'AUDIO' and 'formal_unit_ready' in turn['marks']:
                 # Keep the bridge independent of the manager's negotiated fields.
                 marks = turn['marks']
@@ -429,7 +466,7 @@ class ConnectionDiagnostics:
                              ('model_request','llm_first','modelFirstTokenMs'),
                              ('model_request','formal_unit_ready','modelFirstSentenceMs'),
                              ('llm_first','formal_unit_ready','modelTokenToUnitMs'),
-                             ('formal_unit_ready','first_unit_allowed','firstOutputReviewMs'),
+                             ('first_output_review_start','first_output_review_done','firstOutputReviewMs'),
                              ('origin','input_review_done','inputApprovedMs'),
                              ('origin','formal_unit_ready','firstSentenceMs'),
                              ('origin','first_unit_allowed','outputApprovedMs'),
@@ -494,11 +531,9 @@ class ConnectionDiagnostics:
                                          ('edge_decoded_pcm','private_packet_ready','pcmToQueueMs'),
                                          ('private_packet_ready','first_audio','queueToWireMs'),
                                          ('input_review_wait','input_review_done','inputReviewMs'),
-                                         ('formal_unit_ready','first_unit_allowed','outputReviewMs')):
+                                         ('first_output_review_start','first_output_review_done','outputReviewMs')):
                     if begin in marks and end in marks:
                         turn['durations'][key] = max(0, round((marks[end] - marks[begin]) * 1000))
-                if 'arithmetic_answer' in marks and turn['replyKind'] == 'UNKNOWN':
-                    turn['replyKind'] = 'ARITHMETIC'
             self.events.append({k: copy.deepcopy(turn[k]) for k in
                                 ("id", "kind", "at", "source", "replyKind", "durations", "outcome",
                                  "audioSource", "voice", "expectsPlayback") if k in turn})

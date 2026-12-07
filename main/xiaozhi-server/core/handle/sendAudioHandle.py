@@ -38,6 +38,26 @@ def _approved_scope(conn, sentence):
     return fence[1] == snapshot(conn)
 
 
+def arm_first_answer_deadline(conn, sentence):
+    diagnostic(conn, 'mark', 'first_answer_budget', sentence)
+    deadline = diagnostic(conn, 'pending_first_audio_deadline', sentence)
+    if deadline is None:
+        return
+
+    def schedule():
+        from core.handle.abortHandle import _track_cancel_task, handleAbortMessage
+
+        def expire():
+            if (_current_sentence(conn, sentence) and not conn.client_abort
+                    and diagnostic(conn, 'pending_first_audio_deadline', sentence) == deadline):
+                _track_cancel_task(conn, handleAbortMessage(
+                    conn, preserve_input=True, first_answer_timeout=sentence))
+
+        conn.loop.call_later(max(0, deadline - time.monotonic()), expire)
+
+    conn.loop.call_soon_threadsafe(schedule)
+
+
 async def _await_playback(conn, sentence):
     from core.utils.owner_interruption import permit_output, supported as owner_pause_supported
     if owner_pause_supported(conn) and not await permit_output(conn, sentence):
@@ -115,6 +135,11 @@ async def sendAudioMessage(conn: "ConnectionHandler", sentenceType, audios, text
         flow = getattr(conn, 'audio_flow_control', {})
         sent_content = flow.get('sentence_id') == sentence_id and flow.get('packet_count', 0) > 0
         diagnostic(conn, "finish", "SENT", sentence_id)
+        if sentence_id and getattr(conn, 's31_voice_standby_stop_sent', None) == sentence_id:
+            from core.utils.audio_input import enter_standby
+            if enter_standby(conn, closing=False, reason='VOICE_STANDBY'):
+                conn.s31_voice_standby_until = time.monotonic() + S31_VOICE_STANDBY_LINK_SECONDS
+            return
         confirmation = getattr(conn, 'book_confirmation_delivery', None)
         if sent_content and confirmation and confirmation[0] == sentence_id and getattr(conn, 'education_mode', None) is confirmation[1]:
             from core.handle.educationHandle import reading_playback_confirmed
@@ -124,9 +149,7 @@ async def sendAudioMessage(conn: "ConnectionHandler", sentenceType, audios, text
         if sent_content and getattr(conn, 'reading_delivery', None):
             from core.handle.educationHandle import finish_reading_delivery
             await finish_reading_delivery(conn, sentence_id)
-        # A timed standby closes from the board after the actual DAC tail.
-        if (_current_sentence(conn, sentence_id) and conn.close_after_chat and
-                (not sentence_id or getattr(conn, 's31_voice_standby_stop_sent', None) != sentence_id)):
+        if _current_sentence(conn, sentence_id) and conn.close_after_chat:
             await conn.close()
 
 
@@ -447,6 +470,10 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
             or not _approved_scope(conn, sentence)):
         return
     packet_index = flow_control.get("packet_count", 0)
+    if packet_index == 0:
+        deadline = diagnostic(conn, 'pending_first_audio_deadline', sentence)
+        if deadline is not None and time.monotonic() >= deadline:
+            return  # The first-answer timer owns cancellation and the screen notice.
     sequence = flow_control.get("sequence", 0)
     duration = None
     resumed_probe = None
@@ -629,12 +656,10 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
         flow = getattr(conn, 'audio_flow_control', {})
         sent_audio = flow.get('sentence_id') == sentence_id and flow.get('packet_count', 0) > 0
         if (sent_audio and not conn.client_abort and sentence_id
-                and negotiated.get('s31_voice_standby_v1') is True
+                and negotiated.get('s31_voice_standby_keep_v1') is True
                 and getattr(conn, 's31_voice_standby_sentence', None) == sentence_id):
             message['s31_voice_standby'] = True
-            if (negotiated.get('s31_voice_standby_keep_v1') is True
-                    and getattr(conn, 'dialogue_input_phase', None) == 'closing'):
-                message['s31_voice_standby_keep'] = True
+            message['s31_voice_standby_keep'] = True
         ordered = getattr(conn, 'ordered_output', None)
         if (negotiated.get('s31_reply_notice_v1') is True and not conn.client_abort and not sent_audio
                 and sentence_id and ordered is not None and ordered.sentence == sentence_id):
@@ -663,12 +688,7 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
         raise
     if message.get('s31_voice_standby') is True:
         conn.s31_voice_standby_stop_sent = sentence_id
-        keep = message.get('s31_voice_standby_keep') is True
-        if keep:
-            conn.s31_voice_standby_until = time.monotonic() + S31_VOICE_STANDBY_LINK_SECONDS
-            conn.dialogue_input_phase = 'idle'
-            conn.close_after_chat = False
-        conn.logger.bind(tag=TAG).info('S31_VOICE_STANDBY_STOP_SENT sentence={} keep={}', sentence_id, keep)
+        conn.logger.bind(tag=TAG).info('S31_VOICE_STANDBY_STOP_SENT sentence={} keep=True', sentence_id)
     proof = getattr(conn, 's31_playback_proof', None)
     if proof is not None and _current_sentence(conn, sentence_id) and not conn.client_abort:
         if state == 'sentence_start':
@@ -752,13 +772,17 @@ async def send_stt_message(conn: "ConnectionHandler", text, sentence_id=None, *,
     conn.client_is_speaking = True
 
 
+def display_message(conn, text, sentence_id):
+    message = {"type": "stt", "text": text, "session_id": conn.session_id}
+    if (sentence_id and getattr(conn, 'welcome_msg', {}).get('features', {})
+            .get('s31_reply_notice_v1') is True):
+        message['reply_sentence_id'] = sentence_id
+    return message
+
+
 async def send_display_message(conn: "ConnectionHandler", text, *, sentence_id=None):
     """Display text without starting a second audio reply."""
     if sentence_id is not None and (not _current_sentence(conn, sentence_id)
                                     or getattr(conn, 'client_abort', False)):
         return
-    message = {"type": "stt", "text": text, "session_id": conn.session_id}
-    if (sentence_id and getattr(conn, 'welcome_msg', {}).get('features', {})
-            .get('s31_reply_notice_v1') is True):
-        message['reply_sentence_id'] = sentence_id
-    await conn.websocket.send(json.dumps(message))
+    await conn.websocket.send(json.dumps(display_message(conn, text, sentence_id)))

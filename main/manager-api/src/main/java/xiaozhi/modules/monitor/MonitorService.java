@@ -639,6 +639,7 @@ public class MonitorService {
         String content = MonitorCommands.afterInterruption(text(body,"content",2000));
         boolean owner = authorization.voiceprint();
         boolean urgent = owner && Set.of("URGENT","SAFE_CONTACT").contains(MonitorPolicy.risk(content));
+        var control = SpeechIntents.sessionControl(content);
         var result = new LinkedHashMap<String,Object>();
         result.put("protected",true);
         result.put("record",false);
@@ -653,11 +654,12 @@ public class MonitorService {
             result.put("forcedReply",MonitorPolicy.safetyReply());
         } else if (!"ACTIVE".equals(child.get("state")) || !flag(child.get("cloud_consent"))) {
             result.put("forcedReply","陪伴目前已暂停，请检查已有授权。");
-        } else if (MonitorCommands.stop(content) || MonitorCommands.interrupt(content)) {
+        } else if (control != null || MonitorCommands.interrupt(content)) {
             result.put("controlReply",true);
-            result.put("silent",true);
             result.put("forcedReply","");
-            if (MonitorCommands.stop(content)) result.put("closeAfterReply",true);
+            if (control != null) result.put("controlIntent",control.name());
+            if (control != SpeechIntents.SessionControl.STANDBY) result.put("silent",true);
+            if (control == SpeechIntents.SessionControl.END_CHAT) result.put("closeAfterReply",true);
         } else {
             var deviceAction = owner ? MonitorCommands.device(content,body.get("controlContext")) : null;
             if (deviceAction != null) {
@@ -694,11 +696,19 @@ public class MonitorService {
         String risk = MonitorPolicy.risk(content);
         boolean urgent = Set.of("URGENT","SAFE_CONTACT").contains(risk);
         boolean wake = "WAKE".equals(body.get("source")) && !urgent;
-        if (MonitorCommands.stop(content)) {
+        var sessionControl = SpeechIntents.sessionControl(content);
+        if (sessionControl == SpeechIntents.SessionControl.STANDBY) {
+            Map<String,Object> standby = new LinkedHashMap<>(forced(c, ""));
+            standby.put("controlIntent", sessionControl.name());
+            standby.put("controlReply", true);
+            return standby;
+        }
+        if (sessionControl == SpeechIntents.SessionControl.END_CHAT) {
             db.update("UPDATE ai_monitor_session SET assent=0 WHERE child_id=? AND device_mac=?", childId, mac);
             String goodbye = MonitorCommands.normalize(content).contains("关机") || MonitorCommands.normalize(content).equals("关闭")
                 ? "进入待机。想继续时可以再唤醒我；完全断电请使用电源开关。" : "先待机。想聊时再叫我。";
             Map<String,Object> stopped = new LinkedHashMap<>(forced(c, goodbye));
+            stopped.put("controlIntent", sessionControl.name());
             stopped.put("closeAfterReply", true);
             stopped.put("controlReply", true);
             return stopped;

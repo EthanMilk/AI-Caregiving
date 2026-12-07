@@ -320,14 +320,19 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
         return
     control_context = take_setting_context(conn, actual_text, capture=capture) if monitor_policy is None and not anonymous else None
     control_kwargs = {'control_context': control_context} if control_context else {}
+    from core.utils.speech_intents import session_control
+    control_intent = session_control(actual_text)
     if voice_turn is not None:
         from core.utils.s31_owner_turn import accept_words
         if not isinstance(actual_text, str) or not actual_text.strip():
             return
         arithmetic = complete_arithmetic(actual_text)
-        if input_review is None or not input_review.matches(actual_text, allow_arithmetic=arithmetic):
+        if control_intent is None and (input_review is None or not input_review.matches(
+                actual_text, allow_arithmetic=arithmetic)):
             from core.utils.early_input_review import start
-            input_review = start(conn, actual_text, allow_arithmetic=arithmetic)
+            deadline = (diagnostic(conn, 'first_review_deadline') if getattr(conn, 's31_quality_session', False)
+                        else None)
+            input_review = start(conn, actual_text, allow_arithmetic=arithmetic, deadline=deadline)
         if input_review is not None:
             input_review.retain_for_routing(actual_text, allow_arithmetic=arithmetic)
         began = time.perf_counter()
@@ -338,7 +343,7 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
                 or str(monitor_policy.get('voiceModeVersion')) != str(voice_turn.version)
                 or not dialogue_input_current(conn, input_generation)):
             return
-        if monitor_policy.get('ephemeralChat'):
+        if monitor_policy.get('ephemeralChat') or monitor_policy.get('controlIntent') == 'STANDBY':
             from core.utils.child_safety import owner_turn_review_settings
             began = time.perf_counter()
             grant = await owner_turn_review_settings(conn, monitor_policy)
@@ -377,31 +382,28 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
         await handleAbortMessage(conn)
 
     diagnostic(conn, "start_policy")
-    from core.utils.speech_intents import normalize, standby_command, text_content
-    standby_requested = standby_command(text_content(actual_text))
     policy = monitor_policy
     features = getattr(conn, 'welcome_msg', {}).get('features', {})
-    if (voice_final and standby_requested and normalize(text_content(actual_text)) in ('待机', '待机吧', '待机一下')
-            and features.get('s31_voice_standby_v1') is True and not getattr(conn, 'calling', False)
+    if (voice_final and control_intent == 'STANDBY' and not getattr(conn, 'calling', False)
+            and (voice_turn is None or policy.get('controlIntent') == 'STANDBY')
             and not (policy and policy.get('reviewRejection'))):
-        from core.utils.child_safety import review
-        approval = await review(conn, text_content(actual_text), 'INPUT')
-        if approval.get('superseded') or not dialogue_input_current(conn, input_generation):
-            return
-        if approval.get('allowed') is True:
+        diagnostic(conn, 'mark', 'standby_reply')
+        if features.get('s31_voice_standby_keep_v1') is True:
             owner_scope = policy.get('_ownerReviewScope') if policy else None
-            policy = {'protected': True, 'record': False, 'controlReply': True, 'closeAfterReply': True,
-                      '_s31VoiceStandby': True, '_ownerReviewScope': owner_scope,
+            policy = {'protected': True, 'record': False, 'controlReply': True, 'controlIntent': 'STANDBY',
+                      '_ownerReviewScope': owner_scope, 'inputText': actual_text,
                       'clearLearningCard': True, 'forcedReply': '我先待机，想聊的时候请随时叫我'}
         else:
-            policy = {'protected': True, 'record': False, 'reviewRejection': approval}
-    if policy is None and acoustic_standby and standby_requested:
+            policy = {'protected': True, 'record': False, 'reviewRejection': {
+                'allowed': False, 'decision': 'UNAVAILABLE', 'category': 'UNAVAILABLE',
+                'reply': '当前设备无法执行语音待机。'}}
+    if policy is None and acoustic_standby and control_intent == 'END_CHAT':
         # The existing local provider emits LOCAL_STANDBY only after both
         # whole-input decoders agree. Standalone companionship has its own
         # ordinary policy and must not turn this control into a model answer.
         policy = await prepare_monitor_turn(conn, actual_text)
         if policy is None:
-            policy = {"protected": True, "record": False, "controlReply": True,
+            policy = {"protected": True, "record": False, "controlReply": True, "controlIntent": "END_CHAT",
                       "closeAfterReply": True, "silent": True, "forcedReply": ""}
     if policy is None:
         from core.handle.petHandle import prepare_pet_turn
@@ -431,7 +433,8 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
                      or complete_question({'content': actual_text, 'event': 'Speech'}, capture,
                                           getattr(conn.asr, 'language', 'auto')))):
             from core.utils.early_input_review import start
-            input_review = start(conn, actual_text, allow_arithmetic=arithmetic_capture)
+            input_review = start(conn, actual_text, allow_arithmetic=arithmetic_capture,
+                                 deadline=diagnostic(conn, 'first_review_deadline'))
         if input_review is not None and input_review.current() and input_review.text == actual_text:
             control_kwargs['input_review'] = input_review
         policy = (await prepare_pet_turn(conn, actual_text, dictionary_intent=True, **control_kwargs) if dictionary_intent
@@ -459,12 +462,14 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
         return
     diagnostic(conn, "mark", "policy_done")
     if policy is not None:
-        terminal_standby = (policy.get("closeAfterReply") is True and policy.get("controlReply") is True
-                            and standby_requested)
-        if terminal_standby:
-            if not enter_standby(conn, closing=True):
+        if (control_intent == 'END_CHAT' and policy.get('closeAfterReply') is True
+                and policy.get('controlReply') is True):
+            if not enter_standby(conn, closing=True, reason='USER_ENDED_DIALOGUE'):
                 return
+            diagnostic(conn, 'mark', 'end_chat')
+            conn.diagnostic_close_reason = 'USER_ENDED_DIALOGUE'
             if policy.get('silent'):
+                diagnostic(conn, 'finish', 'COMPLETED')
                 await conn.close()
                 return
             schedule_standby_close(conn)
@@ -489,7 +494,8 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
             # when the microphone carried non-zero audio after the preview.
             from core.utils.early_input_review import start
             if input_review is None or not input_review.matches(final_text, allow_arithmetic=allow_arithmetic):
-                input_review = start(conn, final_text, allow_arithmetic=allow_arithmetic)
+                input_review = start(conn, final_text, allow_arithmetic=allow_arithmetic,
+                                     deadline=diagnostic(conn, 'first_review_deadline'))
         if ((ordinary_reply or policy.get('clearLearningCard'))
                 and not policy.get('deviceAction') and not policy.get('silent')):
             from core.handle.educationHandle import _rpc

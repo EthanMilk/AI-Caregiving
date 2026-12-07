@@ -21,6 +21,8 @@ from core.handle.deviceVoiceHandle import execute_device_action, DeviceCommandEr
 
 from core.providers.tts.dto.dto import ContentType, TTSMessageDTO, SentenceType
 
+TAG = __name__
+
 UNAVAILABLE = "陪伴服务暂时无法确认设置，这次先暂停。你可以和身边信任的大人聊聊，稍后再试。"
 SAFE_REPLY = "这次没能完整回答。"
 DISPLAY_ONLY_REPLIES = frozenset((SAFE_REPLY, UNAVAILABLE,
@@ -407,6 +409,7 @@ def chat_with_monitor(conn, policy, generation):
     review_decision = None
     approved_output_units = 0
     first_private = None
+    first_review_deadline = None
     display_only_notice = None
 
     def current():
@@ -419,6 +422,10 @@ def chat_with_monitor(conn, policy, generation):
         nonlocal display_only_notice
         display_only_notice = value
         conn.s31_reply_notice = (sentence, value)
+        features = getattr(conn, 'welcome_msg', {}).get('features', {})
+        if (getattr(conn, 'wire_start_pending', None) == sentence
+                and features.get('s31_reply_notice_v1') is True):
+            return  # The ordered STOP delivers the screen notice once.
         loop = getattr(conn, 'loop', None)
         if isinstance(loop, asyncio.AbstractEventLoop) and loop.is_running():
             asyncio.run_coroutine_threadsafe(
@@ -473,6 +480,10 @@ def chat_with_monitor(conn, policy, generation):
             return
         from core.utils.s31_question_cue import cancel as cancel_question_cue
         cancel_question_cue(conn, sentence)
+        if result.get('category') == 'TIMEOUT':
+            diagnostic(conn, 'terminal_outcome', sentence, direction + '_REVIEW_TIMEOUT')
+            result = {**result, 'reply': ('输出审核超时，请重新提问。' if direction == 'OUTPUT'
+                                          else '输入审核超时，请重新提问。')}
         notice = rejection_notice(conn, result, direction)
         decision = result.get('decision')
         review_decision = decision if decision in {'BLOCK', 'CLARIFY', 'HELP', 'UNAVAILABLE'} else (
@@ -487,7 +498,8 @@ def chat_with_monitor(conn, policy, generation):
         conn.monitor_review_filtered_key = context_key
         conn.monitor_replay = None
         remember(conn, '', '', approved=False)
-        diagnostic(conn, 'mark', 'fixed_reply' if direction == 'INPUT' else 'fallback_reply', sentence)
+        if policy.get('controlIntent') != 'STANDBY' and result.get('category') != 'TIMEOUT':
+            diagnostic(conn, 'mark', 'fixed_reply' if direction == 'INPUT' else 'fallback_reply', sentence)
         value = notice['reply']
         if not safe_segment(value) or not text_allowed(conn, value):
             value = SAFE_REPLY
@@ -560,10 +572,14 @@ def chat_with_monitor(conn, policy, generation):
             if (prepare and not policy.get('practiceInvitation') and safe_segment(value)
                     and text_allowed(conn, value) and current()):
                 first_private = prepare(conn.tts, sentence, value)
-        if getattr(conn, 's31_quality_session', False) and approved_question:
-            approval = review_sync(conn, ''.join(emitted) + value, approved_question=approved_question)
-        else:
-            approval = review_sync(conn, ''.join(emitted) + value)
+        first = not emitted
+        if first:
+            diagnostic(conn, 'mark', 'first_output_review_start', sentence)
+        approval = review_sync(conn, ''.join(emitted) + value,
+            approved_question=approved_question if getattr(conn, 's31_quality_session', False) else None,
+            deadline=first_review_deadline if first else None)
+        if first:
+            diagnostic(conn, 'mark', 'first_output_review_done', sentence)
         if not emitted and approval.get('allowed') is True and current():
             diagnostic(conn, 'mark', 'first_unit_allowed', sentence)
         elif first_private is not None and not first_private.approved:
@@ -681,14 +697,20 @@ def chat_with_monitor(conn, policy, generation):
                 if current():
                     diagnostic(conn, "fault", "DEVICE_COMMAND_FAILED")
                     show_notice("这次设备没有确认完成，请稍后再试。")
-        elif policy.get('_s31VoiceStandby'):
+        elif policy.get('controlIntent') == 'STANDBY':
             from core.utils.child_safety import review_sync, snapshot
+            approval = review_sync(conn, policy['inputText'], 'INPUT')
+            if not current() or approval.get('superseded'):
+                return
+            if approval.get('allowed') is not True:
+                reject(approval, 'INPUT')
+                return
             value = policy['forcedReply']
             scope = snapshot(conn)
             approval = review_sync(conn, value)
             if not current() or approval.get('superseded'):
                 return
-            diagnostic(conn, 'mark', 'device_reply', sentence)
+            diagnostic(conn, 'mark', 'standby_reply', sentence)
             if approval.get('allowed') is True and snapshot(conn) == scope:
                 emit(value, reviewed_text=value, reviewed_scope=scope)
                 if emitted == [value]:
@@ -737,6 +759,11 @@ def chat_with_monitor(conn, policy, generation):
                 and getattr(conn, 's31_quality_session', False)
                 and getattr(type(conn.tts), 'keeps_s31_reviewed_sentences', False) is True
                 and not policy.get('practiceInvitation'))
+            if natural_speech:
+                first_review_deadline = diagnostic(conn, 'first_review_deadline', sentence)
+                if first_review_deadline is not None:
+                    from core.handle.sendAudioHandle import arm_first_answer_deadline
+                    arm_first_answer_deadline(conn, sentence)
             short_first_supported = (natural_speech
                                      or getattr(conn, 'welcome_msg', {}).get('features', {}).get('s31_question_cue_v1'))
             pet_prompt = None if local_voice_purpose else getattr(conn, 'pet_settings', {}).get('prompt')
@@ -751,10 +778,12 @@ def chat_with_monitor(conn, policy, generation):
                 # can start the board's neutral, prerecorded acknowledgement.
                 # The actual answer still follows both cloud decisions.
                 arm_question_cue(conn, sentence, current, snapshot(conn))
+            if conversational_reply:
+                diagnostic(conn, 'mark', 'ordinary_reply', sentence)
             diagnostic(conn, 'mark', 'input_review_wait', sentence)
             allow_arithmetic = policy.get('_allowArithmetic') is True and conversational_reply
             input_approval = approved_or_review(conn, policy.get('_inputReview'), policy.get('inputText', ''),
-                                                allow_arithmetic=allow_arithmetic)
+                                                allow_arithmetic=allow_arithmetic, deadline=first_review_deadline)
             diagnostic(conn, 'mark', 'input_review_done', sentence)
             if getattr(conn, 's31_quality_session', False) and current():
                 decision = ('SUPERSEDED' if input_approval.get('superseded') else
@@ -813,11 +842,12 @@ def chat_with_monitor(conn, policy, generation):
             if compact_first:
                 previous_count = len(messages)
                 messages = messages[-2:]
-                instructions[0] = ('开口就给答案。首行尽量用8到18个字给出一个完整的事实、原因或做法。'
-                                   '第一条核心事实写完整就加句号换行，下一行再解释或举例。'
-                                   '保留结论所需的条件、否定、数值和单位，必要时首句可以更长。')
                 conn.logger.bind(tag=__name__).info('S31_MODEL_CONTEXT previousMessages={} keptMessages={}',
                                                     previous_count, len(messages))
+            if natural_speech and not long_answer and not user_recall:
+                instructions[0] = ('首句用八到十六个字直接回答一条完整结论，句号后换行。'
+                                   '原因题首句只交代最主要的原因。意思需要时保留条件、否定、数值和单位。'
+                                   '原理、例子和其他原因另起一句。省略标题、寒暄和问题复述。')
             if not user_recall:
                 variation = voice_style_for_turn(policy["inputText"], history).removeprefix(VOICE_STYLE).strip()
                 stable_short_rule = (natural_speech and short_first_supported
@@ -865,18 +895,22 @@ def chat_with_monitor(conn, policy, generation):
                         and re.search(r'为什么|为何|原因|怎么形成|原理', user_text)):
                     minimum = 6 if compact_first else 8
                 return reviewable_prefix(value, first=not emitted, minimum_chars=minimum)
+            def generation_current():
+                return current() and (bool(emitted) or first_review_deadline is None
+                                      or time.monotonic() < first_review_deadline)
+
             buffered = getattr(type(conn.llm), 'buffered_response', None)
             if (natural_speech and policy.get('_verifiedOwner') is True and callable(buffered)):
                 from core.utils.s31_local_dialogue import response
-                stream = response(conn, messages, current, options)
+                stream = response(conn, messages, generation_current, options)
             elif (conversational_reply and semantic_required(conn) and callable(buffered)
                     and getattr(conn, 'welcome_msg', {}).get('features', {}).get('urgent_barge_in') is True):
-                stream = buffered(conn.llm, conn.session_id, messages, is_current=current, **options)
+                stream = buffered(conn.llm, conn.session_id, messages, is_current=generation_current, **options)
             else:
                 stream = conn.llm.response(conn.session_id, messages, **options)
             pending = ""
             for chunk in stream:
-                if not current():
+                if not generation_current():
                     break
                 if not isinstance(chunk, str):
                     continue
@@ -887,7 +921,7 @@ def chat_with_monitor(conn, policy, generation):
                     pending = strip_opening_filler(pending.lstrip())
                     if not pending:
                         continue
-                    if short_first_supported and conversational_reply and not user_recall and not is_story_request(user_text):
+                    if short_first_supported and conversational_reply and not user_recall and not long_answer:
                         pending = separate_explanation(pending, user_text)
                 if DEVICE_PROMISE.search("".join(emitted) + pending):
                     diagnostic(conn, "mark", "fallback_reply", sentence)
@@ -938,6 +972,14 @@ def chat_with_monitor(conn, policy, generation):
                     end = next_spoken_part(pending)
                 if pet_blocked or sum(map(len, emitted)) + len(pending) >= 900:
                     break
+            if (current() and not pet_blocked and not emitted and first_review_deadline is not None
+                    and time.monotonic() >= first_review_deadline):
+                from core.utils.s31_question_cue import cancel as cancel_question_cue
+                cancel_question_cue(conn, sentence)
+                diagnostic(conn, 'terminal_outcome', sentence, 'FIRST_ANSWER_TIMEOUT')
+                show_notice('首答准备超时，请重新提问。')
+                pet_blocked = True
+                return
             # Bound children stream only complete, cumulatively approved units;
             # the final incomplete tail still needs its own output approval.
             if emitted and not pet_blocked and not semantic_required(conn):

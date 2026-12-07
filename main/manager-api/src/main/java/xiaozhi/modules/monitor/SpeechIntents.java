@@ -16,9 +16,11 @@ final class SpeechIntents {
     private static final Pattern PREFIX = prefix();
     private static final Pattern PAUSE = command("pausePattern", "pauseVerbs");
     private static final Pattern PAUSE_HESITATION = pauseHesitation();
-    private static final Pattern STANDBY = command("standbyPattern", "standbyVerbs");
+    private static final Pattern STANDBY = command("sessionControlPattern", "standbyVerbs");
+    private static final Pattern END_CHAT = command("sessionControlPattern", "endChatVerbs");
     private static final List<Setting> SETTINGS = settings();
     private record Setting(String kind, Pattern pattern) { }
+    enum SessionControl { STANDBY, END_CHAT }
 
     private SpeechIntents() { }
 
@@ -76,7 +78,14 @@ final class SpeechIntents {
     static boolean pause(String text) {
         return !quoted(text) && PAUSE.matcher(normalize(PAUSE_HESITATION.matcher(normalize(text)).replaceAll(""))).matches();
     }
-    static boolean standby(String text) { return !quoted(text) && STANDBY.matcher(normalize(text)).matches(); }
+    static SessionControl sessionControl(String text) {
+        if (quoted(text)) return null;
+        String value = normalize(text);
+        if (STANDBY.matcher(value).matches()) return SessionControl.STANDBY;
+        if (END_CHAT.matcher(value).matches()) return SessionControl.END_CHAT;
+        return null;
+    }
+    static boolean standby(String text) { return sessionControl(text) != null; }
     static Map<String,Object> absolute(String text) {
         if(quoted(text)) return null;
         String value=normalize(text);

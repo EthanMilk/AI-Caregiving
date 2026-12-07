@@ -47,9 +47,19 @@ class DeviceDiagnosticsServiceTest {
         var wrong = new DeviceDiagnosticsService.Event(parent+"-1","PLAYBACK",now,null,null,null,
                 Map.of(),null,"b".repeat(32),null,null,null);
         assertThrows(RuntimeException.class,()->DeviceDiagnosticsService.sanitize(wrong,now));
+        var timeout = new DeviceDiagnosticsService.Event("c".repeat(32),"TURN",now,null,"AUDIO",
+                "OUTPUT_REVIEW_TIMEOUT",Map.of("outputReviewMs",1200L),"MODEL",null,null,null,null);
+        assertEquals("OUTPUT_REVIEW_TIMEOUT",DeviceDiagnosticsService.sanitize(timeout,now).get("outcome"));
         var stats = DeviceDiagnosticsService.deviceTiming(List.of(Map.of("deviceWriteMs",780),
-                Map.of("deviceWriteMs",1600),Map.of("outcome","NO_AUDIO"),Map.of("outcome","SENT")));
-        assertEquals(Map.of("total",4L,"within",1L,"over",1L,"noAudio",1L,"unmeasured",2L),stats);
+                Map.of("deviceWriteMs",1600),Map.of("outcome","NO_AUDIO"),Map.of("outcome","SENT"),
+                DeviceDiagnosticsService.sanitize(timeout,now)));
+        assertAll(() -> assertEquals(5L, stats.get("total")),
+                () -> assertEquals(1L, stats.get("within")),
+                () -> assertEquals(1L, stats.get("over")),
+                () -> assertEquals(2L, stats.get("noAudio")),
+                () -> assertEquals(3L, stats.get("unmeasured")),
+                () -> assertEquals(1L, stats.get("errors")),
+                () -> assertEquals(1600L, stats.get("maxMs")));
     }
 
     @Test void acceptsEdgeVoiceCodesWithoutAllowingArbitraryVoiceMetadata() {

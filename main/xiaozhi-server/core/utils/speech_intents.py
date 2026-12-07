@@ -75,13 +75,25 @@ def pause_command(text, early=False):
     return bool(re.fullmatch(pattern, pause_comparison(text)))
 
 
-def standby_command(text):
+@lru_cache(maxsize=1)
+def _session_control_patterns():
+    config = definitions()
+    return tuple((intent, re.compile(config['sessionControlPattern'].replace(
+        '{verbs}', '|'.join(map(re.escape, config[verbs])))))
+        for intent, verbs in (('STANDBY', 'standbyVerbs'), ('END_CHAT', 'endChatVerbs')))
+
+
+def session_control(text):
     text = text_content(text)
     if quoted(text):
-        return False
-    config = definitions()
-    pattern = config['standbyPattern'].replace('{verbs}', '|'.join(map(re.escape, config['standbyVerbs'])))
-    return bool(re.fullmatch(pattern, normalize(text)))
+        return None
+    value = normalize(text)
+    return next((intent for intent, pattern in _session_control_patterns() if pattern.fullmatch(value)), None)
+
+
+def standby_command(text):
+    """Whether this command ends the active interaction."""
+    return session_control(text) is not None
 
 
 def pause_remainder(text):

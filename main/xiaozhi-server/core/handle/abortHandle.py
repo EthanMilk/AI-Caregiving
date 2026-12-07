@@ -25,7 +25,8 @@ def _track_cancel_task(conn, coroutine):
     return task
 
 
-async def handleAbortMessage(conn: "ConnectionHandler", *, preserve_input=False, probe_fault=None):
+async def handleAbortMessage(conn: "ConnectionHandler", *, preserve_input=False, probe_fault=None,
+                             first_answer_timeout=None):
     phase = getattr(conn, 'dialogue_input_phase', None)
     if phase == 'idle':
         return  # A stale output stop cannot restore listening after device standby.
@@ -35,18 +36,29 @@ async def handleAbortMessage(conn: "ConnectionHandler", *, preserve_input=False,
         await conn.close()
         return
     from core.handle.petHandle import cancel_game
+    notice = None
+    if first_answer_timeout is not None:
+        if (conn.sentence_id != first_answer_timeout or conn.client_abort
+                or diagnostic(conn, 'pending_first_audio_deadline', first_answer_timeout) is None):
+            return
+        from core.handle.sendAudioHandle import display_message
+        from core.utils.s31_question_cue import cancel as cancel_question_cue
+
+        cancel_question_cue(conn, first_answer_timeout)
+        notice = display_message(conn, '首答准备超时，请重新提问。', first_answer_timeout)
     cancel_game(conn)
     routing = getattr(conn, 'recognized_turn_dispatcher', None)
     if routing is not None and not preserve_input:
         routing.discard(external=True)
-    diagnostic(conn, "finish", "INTERRUPTED", getattr(conn, "sentence_id", None))
+    diagnostic(conn, "finish", "FIRST_ANSWER_TIMEOUT" if notice else "INTERRUPTED",
+               getattr(conn, "sentence_id", None))
     conn.logger.bind(tag=TAG).info("Abort message received")
     # 设置成打断状态，会自动打断llm、tts任务
     conn.close_after_chat = False
     conn.client_abort = True
-    if probe_fault is None:
+    if probe_fault is None and not notice:
         conn.monitor_interruption_pending = True
-    else:
+    elif probe_fault is not None:
         conn.logger.bind(tag=TAG).info('Playback probe fault: {} oldSentence={}', probe_fault, conn.sentence_id)
     # Invalidate in-flight generators permanently, even after the next turn
     # clears client_abort. Old TTS workers must never resume into that turn.
@@ -96,10 +108,15 @@ async def handleAbortMessage(conn: "ConnectionHandler", *, preserve_input=False,
     # 打断客户端说话状态
     from core.utils.playback_receipts import register_stop
     receipt = register_stop(conn, old_sentence_id, was_speaking)
+
+    async def stop_playback():
+        if notice is not None:
+            await conn.websocket.send(json.dumps(notice))
+        await conn.websocket.send(json.dumps(
+            {"type": "tts", "state": "stop", "reason": "interrupted", "session_id": conn.session_id, **receipt}))
+
     try:
-        await asyncio.wait_for(conn.websocket.send(
-            json.dumps({"type": "tts", "state": "stop", "reason": "interrupted", "session_id": conn.session_id, **receipt})
-        ), timeout=ABORT_SEND_TIMEOUT)
+        await asyncio.wait_for(stop_playback(), timeout=ABORT_SEND_TIMEOUT)
     except Exception:
         # A half-open socket can block STOP itself, not just subsequent RPCs.
         # Do not accept more commands on a transport that cannot stop playback.

@@ -203,6 +203,7 @@ def quiet_arithmetic_tail(conn, span, suffix):
 
 def complete_question(result, playback, language, *, review_quantity=False):
     from core.utils.speech_decision import decide_input
+    from core.utils.s31_streaming_input import standalone_question
     if not result or decide_input(result, playback, language).action != 'ACCEPT':
         return False
     words = text_content(result).strip().rstrip('？?。！!，, ')
@@ -212,7 +213,7 @@ def complete_question(result, playback, language, *, review_quantity=False):
             r'(?:有|是|要|需要|用|等|经过)(?:几|多少)(?:个(?:月|小时)?|天|周|星期|年|岁|分钟|秒|米|本|种|份|人|次)$',
             words):
         return True
-    return bool(re.search(r'(?:吗|呢|对不对|是什么|在哪里|有多大|有多少)$', words)
+    return standalone_question(words) or bool(re.search(r'(?:吗|呢|对不对|是什么|在哪里|有多大|有多少)$', words)
                 or re.search(r'(?:为什么|怎么样|怎么|如何|哪[个些里种]|什么时候).{2,}$', words))
 
 

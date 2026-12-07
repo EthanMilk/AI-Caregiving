@@ -1,5 +1,6 @@
 """An in-flight INPUT review may follow only its exact recognized audio turn."""
 import asyncio
+from concurrent.futures import TimeoutError as FutureTimeout
 import re
 import time
 
@@ -28,7 +29,7 @@ def scope(conn):
 
 
 class InputReview:
-    def __init__(self, conn, text, *, allow_arithmetic=False):
+    def __init__(self, conn, text, *, allow_arithmetic=False, deadline=None):
         self.conn = conn
         self.text = text
         self.allow_arithmetic = allow_arithmetic and complete_arithmetic(text)
@@ -39,7 +40,8 @@ class InputReview:
         self.retained_endpoint = False
         self.routing_task = None
         self.sentence_id = None
-        self.expires = time.monotonic() + child_safety.review_timeout(conn)
+        limit = time.monotonic() + child_safety.review_timeout(conn)
+        self.expires = limit if deadline is None else min(limit, deadline)
         self.task = None
 
     def _capture_current(self):
@@ -125,7 +127,7 @@ class InputReview:
         return {**result, '_reviewSnapshot': self.expected}
 
 
-def start(conn, text, *, allow_arithmetic=False):
+def start(conn, text, *, allow_arithmetic=False, deadline=None):
     pet = child_safety.review_settings(conn)
     if (not child_safety.required(conn) or pet.get('allowed') is not True
             or not pet.get('childId') or pet.get('version') is None
@@ -146,18 +148,19 @@ def start(conn, text, *, allow_arithmetic=False):
         return None
     if previous is not None and not previous.task.done():
         previous.task.cancel()
-    ticket = conn.early_child_input = InputReview(conn, text, allow_arithmetic=allow_arithmetic)
+    ticket = conn.early_child_input = InputReview(conn, text, allow_arithmetic=allow_arithmetic, deadline=deadline)
     ticket.task = asyncio.create_task(child_safety.review(conn, text, 'INPUT', owner=ticket,
         allow_arithmetic=ticket.allow_arithmetic, deadline=ticket.expires))
     return ticket
 
 
-def approved_or_review(conn, ticket, text, *, allow_arithmetic=False):
+def approved_or_review(conn, ticket, text, *, allow_arithmetic=False, deadline=None):
     if isinstance(ticket, InputReview) and ticket.matches(text, allow_arithmetic=allow_arithmetic):
         pending = asyncio.run_coroutine_threadsafe(ticket.consume(text), conn.loop)
+        limit = ticket.expires if deadline is None else min(ticket.expires, deadline)
         try:
-            result = pending.result(timeout=max(0, ticket.expires - time.monotonic()) + 1)
-        except Exception:
+            result = pending.result(timeout=max(0, limit - time.monotonic()))
+        except FutureTimeout:
             pending.cancel()
             conn.loop.call_soon_threadsafe(ticket.task.cancel)
             if ticket.scope[0] != getattr(conn, 'audio_input_generation', 0) or not ticket.current():
@@ -176,6 +179,4 @@ def approved_or_review(conn, ticket, text, *, allow_arithmetic=False):
             ticket.scope[0] != getattr(conn, 'audio_input_generation', 0)
             or ticket.issued[:3] != child_safety.snapshot(conn)[:3]):
         return {'allowed': False, 'decision': 'UNAVAILABLE', 'category': 'SUPERSEDED', 'superseded': True}
-    if allow_arithmetic:
-        return child_safety.review_sync(conn, text, 'INPUT', allow_arithmetic=True)
-    return child_safety.review_sync(conn, text, 'INPUT')
+    return child_safety.review_sync(conn, text, 'INPUT', allow_arithmetic=allow_arithmetic, deadline=deadline)

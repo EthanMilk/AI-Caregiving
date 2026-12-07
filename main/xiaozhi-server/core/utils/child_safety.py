@@ -1,6 +1,7 @@
 """Semantic approval is bound to one child, policy version and input generation."""
 from core.utils.s31_device_scope import S31_DEVICE_MAC
 import asyncio
+from concurrent.futures import TimeoutError as FutureTimeout
 import httpx
 import json
 import logging
@@ -463,15 +464,18 @@ async def review(conn, text, direction='OUTPUT', *, owner=None, allow_arithmetic
             task._xiaozhi_safety_finished = time.monotonic()
 
 
-def review_sync(conn, text, direction='OUTPUT', *, allow_arithmetic=False, approved_question=None):
+def review_sync(conn, text, direction='OUTPUT', *, allow_arithmetic=False, approved_question=None, deadline=None):
     if not required(conn):
         return {'allowed': True}
-    timeout = review_timeout(conn)
-    deadline = time.monotonic() + timeout
+    now = time.monotonic()
+    limit = now + review_timeout(conn)
+    deadline = limit if deadline is None else min(deadline, limit)
+    if now >= deadline:
+        return {'allowed': False, 'decision': 'UNAVAILABLE', 'category': 'TIMEOUT', 'reply': UNAVAILABLE}
     task = asyncio.run_coroutine_threadsafe(review(conn, text, direction,
         allow_arithmetic=allow_arithmetic, deadline=deadline, approved_question=approved_question), conn.loop)
     try:
-        return task.result(timeout=timeout + 1)
-    except Exception:
+        return task.result(timeout=max(0, deadline - time.monotonic()))
+    except FutureTimeout:
         task.cancel()
         return {'allowed': False, 'decision': 'UNAVAILABLE', 'category': 'TIMEOUT', 'reply': UNAVAILABLE}

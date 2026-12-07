@@ -44,7 +44,7 @@ export default {
   data() { return {data:null,error:'',loading:false,timer:null,requestId:0,hardware:null,hardwareLoading:false,hardwareError:'',hardwareRequest:0,presenceLabels,reasonLabels,faultLabels,outcomeLabels,
     networkLabels:{wifi:'Wi-Fi',ethernet:'以太网',cellular:'蜂窝网络'},signalLabels:{strong:'信号强',medium:'信号中等',weak:'信号弱'},
     audioSources:{CLOUD_TTS:'云端合成',RECORDING:'录音',MIXED:'合成和录音'},
-    replyKindLabels:{MODEL:'普通问答',FIXED:'固定说明',FALLBACK:'兜底回复',ARITHMETIC:'本地算术',CONTROL:'设备指令',EDUCATION:'学习与阅读',UNKNOWN:'未分类'},
+    replyKindLabels:{MODEL:'普通问答',FIXED:'固定说明',FALLBACK:'兜底回复',ARITHMETIC:'本地算术',CONTROL:'设备指令',EDUCATION:'学习与阅读',STANDBY:'语音待机',END_CHAT:'结束对话',UNKNOWN:'未分类'},
     metrics:[
       {key:'captureMs',label:'采集时长'},{key:'asrInputMs',label:'送入转写的音频'},
       {key:'vadQuietMs',label:'判停静音（采样）'},{key:'vadMs',label:'服务端判停耗时'},

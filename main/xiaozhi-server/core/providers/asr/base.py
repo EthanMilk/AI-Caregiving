@@ -12,7 +12,7 @@ import tempfile
 import traceback
 import threading
 from core.utils import asr_timing
-from core.utils.device_diagnostics import diagnostic, recording_window
+from core.utils.device_diagnostics import diagnostic, first_answer_review_deadline, recording_window
 from core.utils.speech_input import recognition_issue, playback_echo, playback_control_from_mixed_echo, capture_playback, playback_pause_candidate, playback_backchannel
 from core.utils.speech_input import standalone_profile_wake
 from core.utils.learning_trace import learning_trace
@@ -271,6 +271,8 @@ class ASRProviderBase(ABC):
         cue_task = None
         verified_asr_status = None
         timing = getattr(asr_audio_task, 'timing', None) or diagnostic(conn, 'capture_asr')
+        origin = (timing.get('origin') if timing and timing.get('origin_kind') != 'UNKNOWN'
+                  and getattr(conn, 's31_quality_session', False) else None)
         diagnostic(conn, 'asr_mark', timing, 'asr_start')
         handler_started = time.monotonic()
         continuation = getattr(asr_audio_task, 'endpoint_continuation', None)
@@ -437,7 +439,9 @@ class ASRProviderBase(ABC):
                                 words = text_content(result)
                                 arithmetic = complete_arithmetic(words)
                                 if arithmetic or owner_question(result, playback, getattr(self, 'language', 'auto')):
-                                    asr_audio_task.prepared_input_review = start(conn, words, allow_arithmetic=arithmetic)
+                                    asr_audio_task.prepared_input_review = start(
+                                        conn, words, allow_arithmetic=arithmetic,
+                                        deadline=first_answer_review_deadline(origin))
                             asr_audio_task.review_primary = review_primary
                             from core.utils.s31_streaming_input import review_agreement
                             asr_audio_task.s31_early_review_open = True
@@ -724,7 +728,9 @@ class ASRProviderBase(ABC):
                         previous.discard()
                 if ((arithmetic or owner_question(raw_text, playback, getattr(self, 'language', 'auto')))
                         and not matches):
-                    asr_audio_task.prepared_input_review = start(conn, words, allow_arithmetic=arithmetic)
+                    asr_audio_task.prepared_input_review = start(
+                        conn, words, allow_arithmetic=arithmetic,
+                        deadline=first_answer_review_deadline(origin))
             diagnostic(conn, 'asr_mark', timing, 'asr_done')
             if work is not None:
                 work.text_available(raw_text)
@@ -890,7 +896,9 @@ class ASRProviderBase(ABC):
                 words=text_content(raw_text)
                 arithmetic=complete_arithmetic(words)
                 if arithmetic or owner_question(raw_text,playback,getattr(self,'language','auto')):
-                    asr_audio_task.prepared_input_review=start(conn,words,allow_arithmetic=arithmetic)
+                    asr_audio_task.prepared_input_review = start(
+                        conn, words, allow_arithmetic=arithmetic,
+                        deadline=first_answer_review_deadline(origin if not (timing or {}).get('challengeMs') else None))
             observed = raw_text.get('content', '') if isinstance(raw_text, dict) else raw_text
             await trace_recognition(observed,
                 ('IGNORED_' + decision.reason if decision.action == 'IGNORE' else 'ASR_DECISION'),
@@ -1056,7 +1064,9 @@ class ASRProviderBase(ABC):
                                  if owner_required else complete_question(raw_text, playback,
                                  getattr(self, 'language', 'auto'), review_quantity=True)))):
                         from core.utils.early_input_review import start
-                        ticket = start(conn, recognized, allow_arithmetic=arithmetic)
+                        ticket = start(conn, recognized, allow_arithmetic=arithmetic,
+                                       deadline=first_answer_review_deadline(
+                                           origin if not (timing or {}).get('challengeMs') else None))
                 options = {'input_review': ticket} if ticket else {}
                 if owner_required:
                     # The Manager validates the signed anonymous turn against its

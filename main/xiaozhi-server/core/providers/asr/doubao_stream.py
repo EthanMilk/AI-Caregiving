@@ -529,12 +529,12 @@ class ASRProvider(ASRProviderBase):
                     and (live.detached or capture_epoch(conn) == epoch))
 
         def review_candidate(words):
-            from core.utils.early_input_review import owner_question, start
+            from core.utils.early_input_review import start
             from core.utils.speech_intents import complete_arithmetic
+            from core.utils.device_diagnostics import diagnostic
             arithmetic = complete_arithmetic(words)
-            if not arithmetic and not owner_question(words, playback, self.language):
-                return None, 'QUESTION_RULE'
-            ticket = start(conn, words, allow_arithmetic=arithmetic)
+            deadline = diagnostic(conn, 'first_review_deadline', None, True)
+            ticket = start(conn, words, allow_arithmetic=arithmetic, deadline=deadline)
             if ticket is not None:
                 logger.bind(tag=TAG).info('S31_STREAM_INPUT_REVIEW_STARTED epoch={}', epoch)
                 return ticket, 'STARTED'
@@ -545,10 +545,8 @@ class ASRProvider(ASRProviderBase):
         live = self._live_capture = LiveCapture(self, owner, epoch, current,
                                                 first_sample=boundary, interruption=overlap,
                                                 review_candidate=review_candidate if ordinary else None,
-                                                complete_question=(
-                                                    lambda words: complete_question(
-                                                        words, playback, self.language, review_quantity=True)
-                                                ) if ordinary else None)
+                                                complete_question=lambda words: complete_question(
+                                                    words, playback, self.language, review_quantity=True))
         live.feed(audio[first * 2:], quiet, end_sample=end, last_voice=position[1])
 
     @staticmethod
