@@ -336,9 +336,10 @@ async def prepare_monitor_turn(conn, text, source=None, control_context=None, vo
             # acknowledgement. The manager's authorization decision is intact.
             policy = {**policy, 'silent': True, 'forcedReply': ''}
         return policy
-    except Exception:
+    except Exception as error:
         from core.utils.companion_emergency import fallback
         if source == 'WAKE':
+            conn.logger.bind(tag=TAG).warning('S31_WAKE_POLICY_UNAVAILABLE type={}', type(error).__name__)
             diagnostic(conn, 'fault', 'POLICY_UNAVAILABLE')
             return {'protected': True, 'record': False, 'silent': True, 'forcedReply': ''}
         emergency = fallback(content)
@@ -727,6 +728,14 @@ def chat_with_monitor(conn, policy, generation):
             instructions = voice_prefix_rules(policy["prompt"], pet_prompt,
                 verified=policy.get('_verifiedOwner') is True, quality=getattr(conn, 's31_quality_session', False),
                 natural=natural_speech, short_first=short_first_supported, recall=bool(user_recall))
+            from core.utils.s31_question_cue import arm as arm_question_cue, question_end_supported
+            cue_at_question_end = natural_speech and question_end_supported(conn)
+            if cue_at_question_end and user_text.strip():
+                from core.utils.child_safety import snapshot
+                # Only a recognized microphone segment with a VAD endpoint
+                # can start the board's neutral, prerecorded acknowledgement.
+                # The actual answer still follows both cloud decisions.
+                arm_question_cue(conn, sentence, current, snapshot(conn))
             diagnostic(conn, 'mark', 'input_review_wait', sentence)
             allow_arithmetic = policy.get('_allowArithmetic') is True and conversational_reply
             input_approval = approved_or_review(conn, policy.get('_inputReview'), policy.get('inputText', ''),
@@ -760,8 +769,11 @@ def chat_with_monitor(conn, policy, generation):
                 return
             diagnostic(conn, "mark", "model_request", sentence)
             if natural_speech and approved_question:
-                from core.utils.s31_question_cue import arm as arm_question_cue
-                arm_question_cue(conn, sentence, current, input_approval.get('_reviewSnapshot'))
+                retain = getattr(conn.tts, 'retain_prepared_reply', None)
+                if callable(retain):
+                    conn.loop.call_soon_threadsafe(retain)
+                if not cue_at_question_end:
+                    arm_question_cue(conn, sentence, current, input_approval.get('_reviewSnapshot'))
             timing_profile = 'adult-owner' if policy.get('adultOwnerTurn') else getattr(conn, 'pet_settings', {}).get('childId')
             diagnostic(conn, 'model_input', sentence, policy['inputText'], timing_profile, policy.get('replyInterrupted'))
             history = (list(getattr(conn, 'monitor_history', [])) if policy.get('adultOwnerTurn') or trusted_history or
@@ -786,9 +798,9 @@ def chat_with_monitor(conn, policy, generation):
             if compact_first:
                 previous_count = len(messages)
                 messages = messages[-2:]
-                instructions[0] = ('首行只写一句独立完整的核心答案，给出实际事实、原因或做法。'
-                                   '写完这一句立即用句号换行，下一行再解释或举例。'
-                                   '首句保留结论所需的条件、否定、数值和单位。')
+                instructions[0] = ('开口就给答案。首行尽量用8到18个字给出一个完整的事实、原因或做法。'
+                                   '第一条核心事实写完整就加句号换行，下一行再解释或举例。'
+                                   '保留结论所需的条件、否定、数值和单位，必要时首句可以更长。')
                 conn.logger.bind(tag=__name__).info('S31_MODEL_CONTEXT previousMessages={} keptMessages={}',
                                                     previous_count, len(messages))
             if not user_recall:

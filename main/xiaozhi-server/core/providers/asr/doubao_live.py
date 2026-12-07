@@ -1,5 +1,6 @@
 """Stream one authorized microphone capture without publishing partial words."""
 import asyncio
+import re
 import time
 
 import aiohttp
@@ -8,12 +9,15 @@ import aiohttp
 PCM_BLOCK = 6400  # 200 ms at 16 kHz, mono PCM16.
 TRANSCRIPTION_TAIL_SAMPLES = 3840  # Keep 240 ms for the 200 ms provider endpoint.
 BOUNDARY_TOLERANCE_SAMPLES = 1920
+TAIL_FLUSH_SAMPLES = 1024
+TAIL_PACKET_BYTES = 1280
 CLOCK_MASK = 0xffffffff
+SEGMENT_FORMAT = re.compile(r'[\s，。！？；、,.!?;]+')
 
 
 class LiveCapture:
     def __init__(self, provider, owner, origin, current, *, first_sample, interruption=None,
-                 review_candidate=None):
+                 review_candidate=None, complete_question=None):
         self.provider = provider
         self.owner = owner
         self.current = current
@@ -21,6 +25,9 @@ class LiveCapture:
         self.first_sample = first_sample
         self.interruption = interruption
         self.definite_end = None
+        self.complete_question = complete_question
+        self.whole_question = False
+        self.legacy_question = False
         self.quiet_samples = 0
         self.last_voice = None
         self.capture_contiguous = True
@@ -37,7 +44,6 @@ class LiveCapture:
         self.audio = bytearray()
         self.sendable = self.sent = 0
         self.uploaded = 0
-        self._tail_probe_sent = False
         self.detached = False
         self.version = None
         self.final_pcm = None
@@ -52,10 +58,17 @@ class LiveCapture:
         indexed_end = (self.first_sample + len(self.audio) // 2) & CLOCK_MASK
         if end_sample is not None and end_sample != indexed_end:
             self.capture_contiguous = False
+        previous_voice = self.last_voice
         self.last_voice = last_voice if last_voice is not None else (indexed_end - quiet_samples) & CLOCK_MASK
+        if ((previous_voice is not None and self.last_voice != previous_voice)
+                or not self.capture_contiguous):
+            self.definite_end = self.partial = None
+            if self.input_review is not None:
+                self.input_review.discard()
+                self.input_review = None
+                self.review_attempted = False
+                self.review_reason = 'SPEECH_CONTINUED'
         self.quiet_samples = quiet_samples
-        if quiet_samples < BOUNDARY_TOLERANCE_SAMPLES:
-            self._tail_probe_sent = False
         self.sendable = max(0, len(self.audio) - max(0, quiet_samples - TRANSCRIPTION_TAIL_SAMPLES) * 2)
         self._prepare_review()
         self.changed.set()
@@ -82,7 +95,8 @@ class LiveCapture:
         """Use the provider boundary and local silence to start this turn's review."""
         result = payload.get('result') if isinstance(payload, dict) else None
         utterances = result.get('utterances') if isinstance(result, dict) else None
-        if not isinstance(utterances, list) or not utterances or not isinstance(utterances[-1], dict):
+        if (not isinstance(utterances, list) or not utterances
+                or any(not isinstance(unit, dict) for unit in utterances)):
             self.partial = None
             self.definite_end = None
             if not self.review_attempted:
@@ -96,15 +110,29 @@ class LiveCapture:
             if not self.review_attempted:
                 self.review_reason = 'INVALID_SEGMENT_BOUNDARY'
             return
-        text = text.strip()
-        from core.utils.s31_streaming_input import standalone_question
-        complete = len(text) >= 4 and (text.endswith(('？', '?', '吗', '嗎', '呢'))
-                                       or standalone_question(text.rstrip('。')))
-        end_sample = (self.first_sample + end * 16) & CLOCK_MASK
-        definite = unit.get('definite') is True
-        self.definite_end = end_sample if complete and definite else None
         whole = result.get('text')
-        self.partial = (whole.strip(), end_sample, definite) if complete and isinstance(whole, str) else None
+        parts = [item.get('text') for item in utterances]
+        if (not isinstance(whole, str) or not whole.strip()
+                or not all(isinstance(part, str) and part.strip() for part in parts)
+                or SEGMENT_FORMAT.sub('', whole) != SEGMENT_FORMAT.sub('', ''.join(parts))):
+            self.definite_end = self.partial = None
+            if not self.review_attempted:
+                self.review_reason = 'UNCOVERED_TRANSCRIPT'
+            return
+        text, whole = text.strip(), whole.strip()
+        from core.utils.s31_streaming_input import standalone_question
+        self.legacy_question = len(text) >= 4 and (text.endswith(('？', '?', '吗', '嗎', '呢'))
+                                                   or standalone_question(text.rstrip('。')))
+        self.whole_question = bool(self.complete_question and self.complete_question(whole))
+        complete = self.whole_question or self.legacy_question
+        end_sample = (self.first_sample + end * 16) & CLOCK_MASK
+        definite = all(item.get('definite') is True for item in utterances)
+        self.definite_end = end_sample if complete and definite else None
+        self.partial = (whole, end_sample, definite) if complete else None
+        if self.input_review is not None and self.input_review.text != whole:
+            self.input_review.discard()
+            self.input_review = None
+            self.review_attempted = False
         if self.partial is None and not self.review_attempted:
             self.review_reason = 'INCOMPLETE_SEGMENT'
         self._prepare_review()
@@ -157,10 +185,19 @@ class LiveCapture:
         uploaded_end = (self.first_sample + self.uploaded // 2) & CLOCK_MASK
         return delta <= self._clock_delta(uploaded_end, last_voice)
 
-    def stable_at(self, last_voice):
+    def stable_at(self, last_voice, *, acoustic_end=None):
         if self.definite_end is None or not self.capture_contiguous:
             return False
         delta = self._clock_delta(self.definite_end, last_voice)
+        if acoustic_end is not None:
+            uploaded_end = (self.first_sample + self.uploaded // 2) & CLOCK_MASK
+            return (self.whole_question and self.interruption is None and self.last_voice == last_voice
+                    and self._clock_delta(uploaded_end, last_voice) >= TRANSCRIPTION_TAIL_SAMPLES
+                    and self._clock_delta(self.definite_end, acoustic_end) >= -512
+                    and (abs(delta) <= BOUNDARY_TOLERANCE_SAMPLES
+                         or self._uploaded_quiet_end(delta, last_voice, True)))
+        if not self.legacy_question:
+            return False
         return (abs(delta) <= BOUNDARY_TOLERANCE_SAMPLES
                 or self._uploaded_quiet_end(delta, last_voice, True))
 
@@ -188,15 +225,16 @@ class LiveCapture:
                 end = min(len(pcm), self.sent + PCM_BLOCK)
                 final = end == len(pcm)
             elif not self.detached and available > 0 and (
-                    available >= PCM_BLOCK or self.quiet_samples >= TRANSCRIPTION_TAIL_SAMPLES
-                    or self.quiet_samples >= BOUNDARY_TOLERANCE_SAMPLES and not self._tail_probe_sent):
-                # Flush the remaining voiced bytes once during the local quiet
-                # window so the provider can return the first definite boundary earlier.
+                    available >= PCM_BLOCK
+                    or self.quiet_samples >= TRANSCRIPTION_TAIL_SAMPLES
+                    or self.quiet_samples >= TAIL_FLUSH_SAMPLES
+                    and (available >= TAIL_PACKET_BYTES
+                         or self.sent < len(self.audio) - self.quiet_samples * 2)):
+                # Flush the voiced remainder, then keep advancing the provider's
+                # silence clock with captured PCM while waiting for its boundary.
                 pcm = self.audio
                 end = self.sent + min(available, PCM_BLOCK)
                 final = False
-                if available < PCM_BLOCK:
-                    self._tail_probe_sent = True
             else:
                 self.changed.clear()
                 await self.changed.wait()

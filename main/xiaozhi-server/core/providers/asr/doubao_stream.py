@@ -319,6 +319,8 @@ class ASRProvider(ASRProviderBase):
                 audio["language"] = self.language
             request = {"model_name": "bigmodel", "show_utterances": True,
                        "enable_punc": True, "enable_itn": True, "end_window_size": self.end_window_size}
+            if self.verified_turn_cloud:
+                request["result_type"] = "full"
             corpus = {name: value for name, value in (("boosting_table_name", self.boosting_table_name),
                        ("correct_table_name", self.correct_table_name)) if value}
             if corpus:
@@ -466,7 +468,7 @@ class ASRProvider(ASRProviderBase):
         from core.utils.asr_timing import sample_end
         from core.utils.audio_input import dialogue_input_current
         from core.utils.fast_stop import capture_epoch
-        from core.utils.incremental_asr import ordinary_capture
+        from core.utils.incremental_asr import complete_question, ordinary_capture
         from core.utils.owner_interruption import (capturing, fixed_prompt_playing, greeting_question,
                                                    remote_question, wake_followup)
         from core.utils.s31_owner_turn import applies, window_open
@@ -542,7 +544,11 @@ class ASRProvider(ASRProviderBase):
         self._live_skip = None
         live = self._live_capture = LiveCapture(self, owner, epoch, current,
                                                 first_sample=boundary, interruption=overlap,
-                                                review_candidate=review_candidate if ordinary else None)
+                                                review_candidate=review_candidate if ordinary else None,
+                                                complete_question=(
+                                                    lambda words: complete_question(
+                                                        words, playback, self.language, review_quantity=True)
+                                                ) if ordinary else None)
         live.feed(audio[first * 2:], quiet, end_sample=end, last_voice=position[1])
 
     @staticmethod
@@ -550,9 +556,10 @@ class ASRProvider(ASRProviderBase):
         logger.bind(tag=TAG).info('S31_DUPLEX_ASR_AUDIO ticket={} prior={} epoch={} firstSample={} uploadedMs={}',
                                   interruption.ticket, interruption.sentence, epoch, first_sample, duration_ms)
 
-    def stable_live_ending(self, epoch, last):
+    def stable_live_ending(self, epoch, last, *, acoustic_end=None):
         live = self._live_capture
-        return live is not None and live.origin == epoch and live.current() and live.stable_at(last)
+        return (live is not None and live.origin == epoch and live.current()
+                and live.stable_at(last, acoustic_end=acoustic_end))
 
     def detach_verified_capture(self, utterance):
         live, self._live_capture = self._live_capture, None
@@ -689,7 +696,8 @@ class ASRProvider(ASRProviderBase):
                 logger.bind(tag=TAG).info('S31_ASR_FINAL_RETRY reason=STREAM_FINAL_TIMEOUT')
             if result is not None:
                 words, uploaded, final_wait = result
-                metrics.update(streamAudioMs=uploaded, streamFinalMs=final_wait)
+                end_sample = (live.first_sample + live.uploaded // 2) & 0xffffffff
+                metrics.update(streamAudioMs=uploaded, streamFinalMs=final_wait, streamEndSample=end_sample)
                 logger.bind(tag=TAG).info('S31 Doubao ASR streamed preEndpointMs={} finalMs={}', uploaded, final_wait)
                 return words
         return await self._verified_text(pcm, current)

@@ -6,10 +6,18 @@ import re
 import time
 
 LINES = ('好，我来说。', '我给你讲讲。', '咱们一起看看。', '嗯，我来解释。', '那我说说这个。')
+EXTENDED_LINES = (
+    '好，我来说，咱们先从最容易懂的地方讲起。',
+    '我给你讲讲，咱们先把最要紧的地方说清楚。',
+    '咱们一起看看，先弄懂这里面最关键的一点。',
+    '嗯，我来解释，咱们先从最简单的地方说起。',
+    '那我说说这个，咱们先看一看这里面的关键。',
+)
 _TEXT = tuple(re.sub(r'[^\u3400-\u9fff]', '', line) for line in LINES)
+_EXTENDED_TEXT = tuple(re.sub(r'[^\u3400-\u9fff]', '', line) for line in EXTENDED_LINES)
 # The shortest embedded clip is 780 ms. Leave room for the board's
-# 50 ms handoff margin and delivery of the planning message.
-_MINIMUM_WINDOW_MS = 860
+# a short DAC handoff margin. A plan sent earlier can be revised until play.
+_MINIMUM_WINDOW_MS = 815
 _MAX_TURN_SECONDS = 6
 _PROGRESS = frozenset(('llm_first', 'formal_unit_ready', 'first_unit_allowed',
                        'tts_task_sent', 'cloud_pcm_start', 'first_audio'))
@@ -25,6 +33,12 @@ def timed_supported(conn):
 
 def revision_supported(conn):
     return (getattr(conn, 'welcome_msg', None) or {}).get('features', {}).get('s31_question_cue_v4') is True
+
+
+def question_end_supported(conn):
+    features = (getattr(conn, 'welcome_msg', None) or {}).get('features', {})
+    return (features.get('s31_question_cue_v5') is True
+            and features.get('s31_single_question_cue_v1') is True)
 
 
 def _receipt(conn, turn, stage, values):
@@ -59,23 +73,29 @@ class _PendingCue:
                 and getattr(c, 's31_cancelled_question_cue', None) != self.sentence
                 and snapshot(c) == self.scope)
 
-    async def publish(self, deadline, remaining):
+    async def publish(self, deadline=None, remaining=None, *, fit_ms=None):
         conn = self.conn
         previous = self.plan
         if previous and ('elapsed_ms' in previous or 'skipped' in previous or
-                         abs(deadline - previous['deadline']) < 90):
+                         deadline is None or 'deadline' not in previous or
+                         abs(deadline - previous['deadline']) < 45):
             return
         # A revised deadline can shorten a pending clip or withdraw it.
         # The board ignores revisions after any local PCM has started.
-        revision = previous['revision'] + 1 if previous else 1
         plan = dict(session=self.session, sentence=self.sentence, sample=self.sample,
-                    generation=self.generation, turn=self.turn, segment=self.segment,
-                    deadline=deadline, revision=revision)
+                    generation=self.generation, turn=self.turn, segment=self.segment)
+        message = dict(type='s31_question_cue', session_id=self.session, sentence_id=self.sentence,
+                       speech_end=self.sample)
+        if type(fit_ms) is int and 0 < fit_ms <= 6000:
+            message['fit_audio_ms'] = fit_ms
+        revision = None
+        if deadline is not None:
+            revision = previous['revision'] + 1 if previous else 1
+            plan.update(deadline=deadline, revision=revision)
+            message.update(expected_audio_ms=deadline, cue_revision=revision)
         self.plan = conn.s31_last_question_cue = plan
         try:
-            await conn.websocket.send(json.dumps(dict(
-                type='s31_question_cue', session_id=self.session, sentence_id=self.sentence,
-                speech_end=self.sample, expected_audio_ms=deadline, cue_revision=revision)))
+            await conn.websocket.send(json.dumps(message))
         except Exception as exc:
             if conn.s31_last_question_cue is plan:
                 conn.s31_last_question_cue = previous
@@ -85,7 +105,8 @@ class _PendingCue:
             return
         _receipt(conn, self.turn, 'cue_plan', dict(
             phase=self.stage, transport=self.transport, expectedMs=deadline,
-            remainingMs=remaining, revision=revision))
+            remainingMs=remaining, revision=revision,
+            issuedMs=max(0, round((time.monotonic() - self.captured) * 1000))))
         conn.logger.bind(tag=__name__).info(
             'S31_QUESTION_CUE_PLAN sentence={} stage={} transport={} remainingMs={} revision={}',
             self.sentence, self.stage, self.transport, remaining, revision)
@@ -95,6 +116,39 @@ class _PendingCue:
         conn = self.conn
         reason = 'SUPERSEDED'
         try:
+            features = (getattr(conn, 'welcome_msg', None) or {}).get('features', {})
+            if question_end_supported(conn):
+                if not self.eligible():
+                    return
+                if not 0 <= time.monotonic() - self.captured < _MAX_TURN_SECONDS:
+                    reason = 'EXPIRED'
+                    return
+                key = (self.session, self.generation, self.sample)
+                if getattr(conn, 's31_question_cue_endpoint', None) == key:
+                    reason = 'DUPLICATE_ENDPOINT'
+                    return
+                conn.s31_question_cue_endpoint = key
+                self.stage = 'QUESTION_END'
+                await self.publish()
+                return
+            if features.get('s31_question_cue_v5') is True:
+                if not self.eligible():
+                    return
+                if not 0 <= time.monotonic() - self.captured < _MAX_TURN_SECONDS:
+                    reason = 'EXPIRED'
+                    return
+                forecast = diagnostic(conn, 'question_cue_forecast', self.sentence, self.transport)
+                if forecast and forecast[0] in ('ANSWER_READY', 'FINISHED'):
+                    reason = forecast[0]
+                    return
+                # A length hint affects the clip choice only. The approved
+                # question starts one local cue immediately, independently of TTS.
+                self.stage = 'INPUT_APPROVED'
+                remaining = forecast[1] if forecast else None
+                fit = min(6000, remaining) if (type(remaining) is int
+                      and features.get('s31_single_question_cue_v1') is True) else None
+                await self.publish(remaining=remaining, fit_ms=fit)
+                return
             while self.eligible():
                 self.changed.clear()
                 age = time.monotonic() - self.captured
@@ -109,12 +163,15 @@ class _PendingCue:
                 if self.stage in ('ANSWER_READY', 'FINISHED'):
                     reason = 'SHORT_WINDOW' if self.short_window else self.stage
                     break
-                if remaining is not None:
+                # A model can pause after its first token. Use that estimate
+                # to stay armed, and commit the board schedule on a real unit.
+                if (self.stage not in ('WAIT_MODEL', 'MODEL')
+                        and remaining is not None and remaining >= _MINIMUM_WINDOW_MS):
                     deadline = min(7600, round(age * 1000) + remaining)
-                    if self.plan or (remaining >= _MINIMUM_WINDOW_MS and deadline >= 1700):
-                        await self.publish(max(1700, deadline), remaining)
-                    else:
-                        self.short_window = True
+                    if deadline >= 1700:
+                        await self.publish(deadline, remaining)
+                elif not self.plan and remaining is not None:
+                    self.short_window = True
                 try:
                     await asyncio.wait_for(self.changed.wait(), _MAX_TURN_SECONDS - age)
                 except asyncio.TimeoutError:
@@ -136,7 +193,8 @@ def arm(conn, sentence, current, review_snapshot):
     from core.utils.device_diagnostics import diagnostic
     origin = diagnostic(conn, 'question_cue_origin', sentence)
     loop = getattr(conn, 'loop', None)
-    if origin is None or not loop or not loop.is_running():
+    if (origin is None or (question_end_supported(conn) and not origin[3])
+            or not loop or not loop.is_running()):
         return
     pending = _PendingCue(conn, sentence, origin, current, review_snapshot)
 
@@ -325,8 +383,11 @@ def matches_playback_echo(conn, timing, result):
     start = cue['elapsed_ms'] * 16
     first_offset = (first - cue['sample']) & 0xffffffff
     last_offset = (last - cue['sample']) & 0xffffffff
-    finish = cue.get('end_ms', cue['elapsed_ms'] + 1350) * 16
+    finish = cue.get('end_ms', cue['elapsed_ms'] + 3200) * 16
     if not max(0, start - 1280) <= first_offset <= last_offset <= finish + 4000:
         return False
     text = result.get('content', '') if isinstance(result, dict) else result
-    return isinstance(text, str) and re.sub(r'[^\u3400-\u9fff]', '', text) == _TEXT[cue['clip']]
+    if not isinstance(text, str):
+        return False
+    words = re.sub(r'[^\u3400-\u9fff]', '', text)
+    return words == _TEXT[cue['clip']] or (len(words) >= 4 and words in _EXTENDED_TEXT[cue['clip']])

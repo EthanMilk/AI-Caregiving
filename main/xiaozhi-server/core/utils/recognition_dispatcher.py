@@ -9,6 +9,9 @@ from core.utils.audio_input import dialogue_input_current
 def current_recognition(conn, utterance):
     if not dialogue_input_current(conn, getattr(utterance, 'generation', None)):
         return False
+    continuation = getattr(utterance, 'endpoint_continuation', None)
+    if continuation is not None and continuation.accepted is False:
+        return False
     epoch = getattr(utterance, 'recognition_generation', None)
     if epoch is not None and epoch != getattr(conn, 'recognition_generation', 0):
         return False

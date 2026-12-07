@@ -79,7 +79,8 @@ async def _release(conn, ws, initiator):
         control = getattr(server, 'device_control', None)
         if control:
             await safely(lambda: control.unregister(conn), 'device registry')
-        if getattr(server, 'shutting_down', False):
+        if (getattr(server, 'shutting_down', False)
+                and getattr(conn, 'diagnostic_close_reason', None) in (None, 'CLIENT_CLOSED', 'NORMAL_CLOSE')):
             conn.diagnostic_close_reason = 'SERVER_SHUTDOWN'
         diagnostic(conn, 'disconnect', getattr(conn, 'diagnostic_close_reason', 'NORMAL_CLOSE'))
 
@@ -96,7 +97,8 @@ async def _release(conn, ws, initiator):
                      '_aec_cache_cleanup_task', 'vad_resume_task', 'learning_trace_spoken_task',
                      'audio_processing_task', 'pet_policy_task', 'pet_feed_task', 'pet_knowledge_task', 'pet_game_task', 'reading_access_task',
                      'standby_reminder_task', 'standby_close_task', 'recognition_hint_task', 'monitor_wake_task',
-                     'wake_audio_probe_task', 'wake_trace_task'):
+                     'wake_audio_probe_task', 'wake_trace_task',
+                     's31_listen_window_task', 's31_repeat_notice_task'):
             await cancel(getattr(conn, name, None))
         for name in ('short_stop_probe', 'asr_preview', 'incremental_control'):
             await cancel(getattr(getattr(conn, name, None), 'task', None))

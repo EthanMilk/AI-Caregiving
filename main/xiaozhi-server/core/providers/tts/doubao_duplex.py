@@ -86,7 +86,7 @@ def _status(data):
 log = logging.getLogger(__name__)
 PREPARED_SESSION_SECONDS = 4.0
 MAX_PREPARED_SESSION_SECONDS = 8.0
-FIRST_OUTPUT_REVIEW_RESERVE_SECONDS = 1.6
+FIRST_OUTPUT_REVIEW_RESERVE_SECONDS = 2.4
 
 
 class DoubaoDuplex:
@@ -190,13 +190,7 @@ class DoubaoDuplex:
             if self.idle_ready and self._prepared is not None and self._prepared[1:] == (user, params):
                 if not reserve_for_review:
                     return
-                age = time.monotonic() - self._prepared_at
-                if age + FIRST_OUTPUT_REVIEW_RESERVE_SECONDS <= MAX_PREPARED_SESSION_SECONDS:
-                    self._schedule_expiry(max(PREPARED_SESSION_SECONDS - age,
-                                              FIRST_OUTPUT_REVIEW_RESERVE_SECONDS))
-                    log.info("S31_TTS_WARM result=RESERVED ageMs=%d", round(age * 1000))
-                    if self._warm_state:
-                        self._warm_state('READY')
+                if self.retain_prepared(settings):
                     return
             if self._warm_state:
                 self._warm_state('PENDING')
@@ -223,6 +217,20 @@ class DoubaoDuplex:
             finally:
                 if ws is not None:
                     self._retire(ws)
+
+    def retain_prepared(self, settings):
+        if not self.prepared_for(settings):
+            return False
+        age = time.monotonic() - self._prepared_at
+        remaining = MAX_PREPARED_SESSION_SECONDS - age
+        if remaining <= 0:
+            return False
+        keep = max(PREPARED_SESSION_SECONDS - age, FIRST_OUTPUT_REVIEW_RESERVE_SECONDS)
+        self._schedule_expiry(min(remaining, keep))
+        log.info("S31_TTS_WARM result=RESERVED ageMs=%d", round(age * 1000))
+        if self._warm_state:
+            self._warm_state('READY')
+        return True
 
     def prepared_for(self, settings):
         params = dict(settings['req_params'])

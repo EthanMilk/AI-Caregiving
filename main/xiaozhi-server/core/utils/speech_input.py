@@ -74,6 +74,19 @@ def consume_direct_wake_repeat(conn, result, playback):
                         + r'(?:你好|您好|哈喽|嗨)?', spoken) is not None
 
 
+def standalone_profile_wake(conn, result):
+    profile = getattr(conn, 's31_stream_wake_profile', None)
+    if not profile:
+        return False
+    if isinstance(result, dict):
+        if (result.get('event') not in (None, '', 'Speech', 'Speech_Noise')
+                or result.get('_asrStatus')):
+            return False
+        result = result.get('content')
+    return (isinstance(result, str) and
+            re.sub(r'[\s，,。.!！?？、]+', '', result) == profile[0])
+
+
 @dataclass(frozen=True)
 class PlaybackSnapshot:
     interruption_mode: str

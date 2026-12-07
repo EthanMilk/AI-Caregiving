@@ -55,9 +55,9 @@ def wake_flow_supported(conn):
     return features.get('s31_wake_flow_v1') is True
 
 
-def arm_wake_followup(conn, source):
+def arm_wake_followup(conn, source, ticket=None):
     from core.utils.s31_owner_turn import open_for_wake
-    open_for_wake(conn)
+    open_for_wake(conn, source, ticket)
     conn.s31_wake_followup = (getattr(conn, 'audio_input_generation', 0),
                               time.monotonic() + WAKE_FOLLOWUP_SECONDS, source)
 
@@ -266,15 +266,30 @@ async def named_cut(conn, message, ticket, sentence, prompt, sample):
     else:
         _recent_pcm(conn).clear()
     conn.owner_pause_last_ticket = ticket
+    conn.s31_named_cut_receipt = (ticket, sentence, sample)
+    if features.get('s31_greeting_handoff_v1') is True:
+        conn.s31_local_cut_scope = (conn.session_id, ticket, sentence)
+    board_tick = message.get('board_ms')
+    conn.logger.bind(tag=__name__).info(
+        'S31_NAMED_WAKE_BEGIN ticket={} target={} sample={} boardSendMs={}',
+        ticket, kind, sample, board_tick if _uint32(board_tick) else None)
     # Fence prior ASR, routing and queued microphone work before accepting the new question.
+    word_end = None
+    if features.get('s31_wake_route_v1') is True:
+        from core.utils.s31_stream_wake import matched_end
+        word_end = matched_end(conn, sample)
     begin_capture(conn)
+    if word_end is not None:
+        conn.s31_wake_word_end = (conn.audio_input_generation, word_end)
     conn.s31_playback_pcm_gap = False
     conn.s31_named_capture_boundary = (conn.audio_input_generation, sample)
     conn.s31_owner_prompt_end = None
     conn.s31_owner_prompt_end_exact = None
-    arm_wake_followup(conn, 'interrupt')
+    arm_wake_followup(conn, 'interrupt', ticket)
     if features.get('s31_repeat_wake_v1') is True:
-        conn.s31_interrupt_prompt = None if parent else (ticket, conn.audio_input_generation, time.monotonic()+4.5)
+        repeat = features.get('s31_greeting_handoff_v1') is True
+        conn.s31_interrupt_prompt = ((ticket, conn.audio_input_generation, time.monotonic() + 4.5)
+                                     if repeat or not parent else None)
     conn.last_activity_time = time.time() * 1000
     if sentence or kind == 'cue':
         from core.handle.abortHandle import handleAbortMessage
@@ -300,6 +315,29 @@ async def receive(conn, message):
     selected = getattr(conn, 'owner_interruption', None)
     if phase == 'named_cut':
         await named_cut(conn, message, ticket, sentence, prompt, sample)
+        return
+    if phase == 'named_drained':
+        cut = getattr(conn, 's31_named_cut_receipt', None)
+        elapsed = message.get('elapsed_ms')
+        board_tick = message.get('board_ms')
+        if (message.get('wake') is True and cut is not None and cut[:2] == (ticket, sentence)
+                and _uint32(elapsed) and elapsed <= 2000 and _uint32(board_tick)
+                and ((sample - cut[2]) & CLOCK_MASK) <= 32000):
+            conn.s31_named_cut_receipt = None
+            if (getattr(conn, 's31_local_cut_scope', None) == (conn.session_id, ticket, sentence)
+                    and sentence):
+                pending = getattr(conn, 'playback_stop_pending', None)
+                if (isinstance(pending, dict) and pending.get('session_id') == conn.session_id
+                        and pending.get('sentence_id') == sentence):
+                    # This is the same old writer's actual hardware fence.
+                    # A replacement greeting can now be audible while STOP arrives.
+                    pending['state'] = 'named_drained'
+                    if not pending['future'].done():
+                        pending['future'].set_result(True)
+                    conn.playback_stop_pending = None
+            conn.logger.bind(tag=__name__).info(
+                'S31_NAMED_WAKE_DRAINED ticket={} sample={} boardSendMs={} elapsedMs={}',
+                ticket, sample, board_tick, elapsed)
         return
     if phase == 'begin':
         previous = getattr(conn, 'owner_pause_last_ticket', 0)

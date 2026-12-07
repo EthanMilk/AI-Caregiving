@@ -100,6 +100,9 @@ async def _handle_audio_message(conn: "ConnectionHandler", pcm_frame):
             return
     retained_playback = preroll_playback_reference(conn, input_frame)
     if have_voice:
+        if input_frame is not None and owner_required:
+            from core.utils.s31_owner_turn import observe_voice
+            observe_voice(conn, input_frame)
         if (input_frame is not None and input_frame.playback is not None
                 and getattr(conn, 'asr_playback_snapshot', None) is None):
             snapshot = input_frame.playback

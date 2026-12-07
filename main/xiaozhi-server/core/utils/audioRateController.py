@@ -36,11 +36,13 @@ class AudioRateController:
         self._generation = 0
         self._sending = False
         self.send_error = None
+        self.s31_pacer = None
 
     def reset(self):
         """重置控制器状态"""
         self._generation += 1
         self._sending = False
+        self.s31_pacer = None
         self.send_error = None
         if self.pending_send_task and not self.pending_send_task.done():
             self.pending_send_task.cancel()
@@ -80,7 +82,11 @@ class AudioRateController:
                     f"队列从空恢复，重置时间戳，当前播放位置: {self.play_position}ms，间隔: {elapsed_since_empty:.0f}ms"
                 )
 
-        self.queue.append(("audio", opus_packet, duration_ms or self.interval_ms))
+        item = ("audio", opus_packet, duration_ms or self.interval_ms)
+        if self.s31_pacer is not None:
+            from core.utils.s31_playback_flow import playback_clock
+            item += (playback_clock(),)
+        self.queue.append(item)
         # 相关事件处理
         self.queue_empty_event.clear()
         self.queue_has_data_event.set()
@@ -146,10 +152,14 @@ class AudioRateController:
                 if self.start_timestamp is None:
                     self.start_timestamp = time.monotonic()
 
-                _, opus_packet, duration_ms = item
+                _, opus_packet, duration_ms = item[:3]
 
-                # 循环等待直到时间到达
-                while True:
+                if self.s31_pacer is not None:
+                    await self.s31_pacer.wait(duration_ms, item[3], len(self.queue))
+                    if generation != self._generation:
+                        return
+                # Legacy clients send on the fixed frame timeline.
+                while self.s31_pacer is None:
                     # 计算时间差
                     elapsed_ms = self._get_elapsed_ms()
                     output_ms = self.play_position

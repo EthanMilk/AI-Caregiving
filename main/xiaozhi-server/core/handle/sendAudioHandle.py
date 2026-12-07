@@ -11,7 +11,7 @@ from core.utils import textUtils
 from core.utils.util import audio_to_data
 from core.providers.tts.dto.dto import SentenceType
 from core.utils.audioRateController import AudioRateController
-from core.utils import playback_pause
+from core.utils import playback_pause, s31_playback_flow
 from core.utils.learning_trace import learning_trace
 
 TAG = __name__
@@ -147,6 +147,10 @@ async def _wait_for_audio_completion(conn: "ConnectionHandler"):
                 or (sentence_id is not None and not _current_sentence(conn, sentence_id))):
             return False
         if getattr(rate_controller, 'send_error', None) is not None:
+            pacer = rate_controller.s31_pacer
+            if pacer is not None and pacer.indexed:
+                await _cancel_playback_backlog(conn, sentence_id)
+                return False
             raise RuntimeError('Audio sender failed') from rate_controller.send_error
 
         if send_delay_ms > 0:
@@ -159,6 +163,9 @@ async def _wait_for_audio_completion(conn: "ConnectionHandler"):
             flow = getattr(conn, 'audio_flow_control', {})
             playback_time = ((flow.get('buffer_ms', 0) if send_delay_ms <= 0 else 0)
                              + 2 * flow.get('last_ms', 20)) / 1000
+        pacer = rate_controller.s31_pacer
+        if pacer is not None:
+            playback_time = (pacer.lead_ms(s31_playback_flow.playback_clock()) + 2 * flow.get('last_ms', 20)) / 1000
         await asyncio.sleep(playback_time)
 
         conn.logger.bind(tag=TAG).debug("音频发送完成")
@@ -291,6 +298,7 @@ def _get_or_create_rate_controller(
             "session_id": conn.session_id,
         }
 
+        conn.audio_rate_controller.s31_pacer = s31_playback_flow.current(conn, conn.sentence_id)
         # 启动后台发送循环
         _start_background_sender(
             conn, conn.audio_rate_controller, conn.audio_flow_control
@@ -325,10 +333,19 @@ async def _ensure_playback_capacity(conn, controller, sentence):
     from core.utils.owner_interruption import permit_output, supported as owner_pause_supported
     if owner_pause_supported(conn) and not await permit_output(conn, sentence):
         return False
-    if not playback_pause.supported(conn):
+    if not playback_pause.supported(conn) and controller.s31_pacer is None:
         return True
-    if await controller.wait_for_slot(MAX_PENDING_PLAYBACK_ITEMS, PLAYBACK_QUEUE_WAIT_SECONDS):
+    pacer = controller.s31_pacer
+    timeout = (s31_playback_flow.TRANSPORT_RECOVERY_SECONDS
+               if pacer is not None and pacer.indexed and pacer.sent_frames
+               else PLAYBACK_QUEUE_WAIT_SECONDS)
+    if await controller.wait_for_slot(MAX_PENDING_PLAYBACK_ITEMS, timeout):
         return _current_sentence(conn, sentence) and not conn.client_abort
+    await _cancel_playback_backlog(conn, sentence)
+    return False
+
+
+async def _cancel_playback_backlog(conn, sentence):
     probe = getattr(conn, 'playback_probe', None)
     if (_current_sentence(conn, sentence) and not conn.client_abort
             and not (probe and probe[0] == sentence and probe[3] == 'playback_pause_cancel')):
@@ -336,7 +353,6 @@ async def _ensure_playback_capacity(conn, controller, sentence):
         from core.handle.abortHandle import handleAbortMessage
         conn.logger.bind(tag=TAG).warning("S31 send backlog cancelled sentence={}", sentence)
         await handleAbortMessage(conn, preserve_input=True)
-    return False
 
 
 async def _send_audio_with_rate_control(
@@ -360,7 +376,14 @@ async def _send_audio_with_rate_control(
             return
         conn.last_activity_time = time.time() * 1000
 
-        if playback_pause.supported(conn):
+        if rate_controller.s31_pacer is not None:
+            if not flow_control["packet_count"]:
+                # The actual answer starts as soon as the first approved packet exists.
+                await _do_send_audio(conn, packet, flow_control)
+            else:
+                from core.utils.voice_frames import packet_ms
+                rate_controller.add_audio(packet, packet_ms(packet))
+        elif playback_pause.supported(conn):
             # One writer keeps all audio behind the same pause and pacing gate.
             from core.utils.voice_frames import packet_ms
             rate_controller.add_audio(packet, packet_ms(packet))
@@ -385,6 +408,8 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
     """
     if not _current_sentence(conn, flow_control['sentence_id']) or conn.client_abort:
         return
+    pacer = s31_playback_flow.current(conn, flow_control['sentence_id'])
+    entered = s31_playback_flow.playback_clock() if pacer is not None else None
     duplex = getattr(conn, 'duplex_speech', None)
     controller = getattr(conn, 'audio_rate_controller', None)
     if (not playback_pause.supported(conn) and duplex and duplex.sentence == flow_control['sentence_id']
@@ -433,7 +458,10 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
         if getattr(conn, 'voice_frame_ms', 60) == 20:
             from core.utils.voice_frames import packet_ms
             duration = packet_ms(opus_packet)
-            opus_packet = playback_pause.envelope(conn, sentence, duration, opus_packet)
+            if pacer is not None and pacer.indexed:
+                opus_packet = pacer.envelope(duration, opus_packet)
+            else:
+                opus_packet = playback_pause.envelope(conn, sentence, duration, opus_packet)
             if playback_pause.supported(conn):
                 probe = getattr(conn, 'playback_probe', None)
                 if (probe and probe[0] == sentence and probe[3] == 'playback_resumed'
@@ -445,7 +473,10 @@ async def _do_send_audio(conn: "ConnectionHandler", opus_packet, flow_control):
         if packet_index == 0 and getattr(conn, 'welcome_msg', {}).get('features', {}).get('playback_started_ack'):
             diagnostic(conn, 'expect_output_receipt', flow_control['sentence_id'],
                        getattr(conn, 'formal_timing_sent', None) == flow_control['sentence_id'])
+        started = s31_playback_flow.playback_clock() if pacer is not None else None
         await conn.websocket.send(opus_packet)
+        if pacer is not None and duration is not None:
+            pacer.sent(duration, entered, started, s31_playback_flow.playback_clock())
         if _current_sentence(conn, flow_control['sentence_id']) and not conn.client_abort:
             from core.utils.direct_interruption import sent_audio
             sent_audio(conn, flow_control['sentence_id'], render_packet)
@@ -474,12 +505,18 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
             not _approved_scope(conn, sentence_id)
             or (playback_pause.supported(conn) and conn.client_abort)):
         return False
+    wake_scope = None
     if state == 'start':
+        features = (getattr(conn, 'welcome_msg', None) or {}).get('features', {})
+        window = getattr(conn, 's31_listen_window', None)
+        if (features.get('s31_greeting_handoff_v1') is True and window is not None
+                and not window.idle and window.current(conn)):
+            wake_scope = (window.kind, window.ticket)
         # The board fences old remote starts during its local listening prompt.
         # Wait only at the wire; recognition and synthesis can run throughout.
         wake = getattr(conn, 's31_listening_wake', None)
         waiter = getattr(conn, 's31_wake_finished', None)
-        if wake and wake[2] and waiter and waiter[0] == wake[0]:
+        if wake_scope is None and wake and wake[2] and waiter and waiter[0] == wake[0]:
             try:
                 await asyncio.wait_for(waiter[1].wait(), timeout=3.4)
             except asyncio.TimeoutError:
@@ -489,16 +526,35 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
                     or not _approved_scope(conn, sentence_id)):
                 return False
         from core.utils.playback_receipts import before_new_playback
-        await before_new_playback(conn)
+        stop = getattr(conn, 'playback_stop_pending', None)
+        local_cut = getattr(conn, 's31_local_cut_scope', None)
+        owns_stop = (wake_scope is not None and wake_scope[0] == 'interrupt'
+                     and isinstance(stop, dict) and stop.get('session_id') == conn.session_id
+                     and local_cut == (conn.session_id, wake_scope[1], stop.get('sentence_id')))
+        if not owns_stop:
+            await before_new_playback(conn)
         if not _current_sentence(conn, sentence_id):
+            return False
+        if wake_scope is not None and (not window.current(conn) or window.idle):
             return False
     if state in ('start', 'sentence_start') and playback_pause.supported(conn):
         if not await _await_playback(conn, sentence_id) or not _approved_scope(conn, sentence_id):
             return False
     message = {"type": "tts", "state": state, "session_id": conn.session_id}
+    if wake_scope is not None:
+        message["wake_kind"], message["wake_ticket"] = wake_scope
     fenced = (getattr(conn, 'voice_frame_ms', 60) == 20 and sentence_id
               and getattr(conn, 'wire_fenced_sentence', None) == sentence_id)
     if fenced or getattr(conn, 'features', {}).get('audio_sentence_id') is True:
+        message['sentence_id'] = sentence_id
+    if state == 'start' and sentence_id and s31_playback_flow.eligible(conn):
+        pacer = s31_playback_flow.current(conn, sentence_id)
+        if pacer is None:
+            pacer = s31_playback_flow.create(conn, sentence_id)
+            conn.s31_playback_flow = pacer
+        message['s31_playback_flow'] = True
+        if pacer.indexed:
+            message['s31_playback_flow_v2'] = True
         message['sentence_id'] = sentence_id
     negotiated = getattr(conn, 'welcome_msg', {}).get('features', {})
     if (state == 'start' and sentence_id and negotiated.get('local_barge_in') is True

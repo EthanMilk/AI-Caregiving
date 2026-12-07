@@ -60,7 +60,7 @@ def indexed_duplex(conn):
             and getattr(conn, 'welcome_msg', {}).get('features', {}).get('urgent_barge_in') is True)
 
 
-def enter_standby(conn, *, closing):
+def enter_standby(conn, *, closing, reason=None):
     """Invalidate input jobs without consuming or truncating the microphone buffer."""
     if not dialogue_input_current(conn):
         return False
@@ -99,7 +99,7 @@ def enter_standby(conn, *, closing):
     if logger is not None:
         logger.bind(tag=__name__).info('dialogue_input_boundary {}', {
             'session': getattr(conn, 'session_id', None), 'phase': conn.dialogue_input_phase,
-            'reason': 'STANDBY_POLICY_ACCEPTED' if closing else 'DEVICE_REALTIME_LISTEN_STOP',
+            'reason': reason or ('STANDBY_POLICY_ACCEPTED' if closing else 'DEVICE_REALTIME_LISTEN_STOP'),
             'captureBefore': old_generation, 'captureAfter': conn.audio_input_generation,
             'processedSampleEnd': conn.dialogue_standby_sample,
             'wireSampleEnd': (getattr(conn, 'capture_wire_position', None) or (None, None))[1],
@@ -239,6 +239,86 @@ def endpoint_quiet_preroll(conn, pcm):
             or type(samples) is not int or samples <= 0):
         return b''
     return pcm[-min(samples, 32000) * 2:]
+
+
+class EndpointContinuation:
+    """Let final ASR run while preserving the previous turn's continuation window."""
+
+    def __init__(self, conn, utterance, pcm, quiet_ms):
+        self.utterance = utterance
+        self.pcm = pcm
+        self.first_voice = conn.asr_first_vad_window
+        self.last_voice = conn.asr_vad_position[1]
+        epoch, hesitation = getattr(conn, 's31_utterance_hesitation_ms', (None, 0))
+        self.previous_hesitation = hesitation if epoch == conn.asr_vad_position[0] else 0
+        self.sample = conn.processed_capture_sample_end
+        self.quiet_samples = quiet_ms * 16
+        self.accepted = None
+        self.finished = asyncio.Event()
+
+    def attach(self, conn):
+        from core.utils.fast_stop import capture_epoch
+        self.epoch = capture_epoch(conn)
+        self.utterance.endpoint_continuation = conn.s31_endpoint_continuation = self
+
+    def resolve(self, conn, accepted):
+        if self.accepted is not None:
+            return
+        self.accepted = accepted
+        if getattr(conn, 's31_endpoint_continuation', None) is self:
+            conn.s31_endpoint_continuation = None
+        self.finished.set()
+        if not accepted:
+            live = getattr(self.utterance, 'verified_live_capture', None)
+            if live is not None:
+                live.cancel()
+        self.utterance = None
+        self.pcm = b''
+
+    def observe(self, conn, pcm, have_voice):
+        from core.utils.fast_stop import capture_epoch
+        sample = getattr(conn, 'processed_capture_sample_end', None)
+        if (self.epoch != capture_epoch(conn) or conn.client_is_speaking
+                or type(sample) is not int
+                or ((sample - self.sample) & 0xffffffff) != len(pcm) // 2):
+            self.resolve(conn, False)
+            return
+        self.sample = sample
+        evaluated = (sample - len(conn.client_audio_buffer) // 2) & 0xffffffff
+        elapsed = (evaluated - self.last_voice) & 0xffffffff
+        uncertain = (getattr(conn, 'last_is_voice', False)
+                     or getattr(conn, '_vad_last_probability', 1.) > .15)
+        if have_voice or (uncertain and elapsed >= self.quiet_samples + 1024):
+            # The new buffer is the exact suffix after the provisional detach.
+            # Restore the whole prefix and cancel the old final/review before routing.
+            conn.asr_audio.insert(0, self.pcm)
+            conn.asr_endpoint_preroll = b''
+            conn.asr_playback_snapshot = self.utterance.playback
+            conn.asr_first_vad_window = self.first_voice
+            conn.client_have_voice = True
+            conn.client_voice_stop = False
+            conn.vad_silence_samples = 0
+            if not have_voice:
+                from core.utils.asr_timing import vad_voice
+                vad_voice(conn, evaluated, True)
+            new_voice = conn.asr_vad_position[1]
+            conn.s31_utterance_hesitation_ms = (
+                self.epoch, max(self.previous_hesitation, ((new_voice - self.last_voice) & 0xffffffff) // 16))
+            trace = getattr(self.utterance, 'asr_timing', None)
+            if trace is not None:
+                trace.event('CONFIRMED_ENDPOINT_CONTINUED', continuationMs=elapsed // 16)
+            self.resolve(conn, False)
+        elif elapsed >= self.quiet_samples and not uncertain:
+            self.resolve(conn, True)
+
+    async def ready(self, conn):
+        if self.accepted is None:
+            try:
+                await asyncio.wait_for(self.finished.wait(), 1.0)
+            except asyncio.TimeoutError:
+                # Missing or stalled input cannot certify the pending silence.
+                self.resolve(conn, False)
+        return self.accepted is True
 
 
 def detach_utterance(conn, frames, *, owner_pause=None):

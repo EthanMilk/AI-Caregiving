@@ -82,15 +82,33 @@ async def handleHelloMessage(conn: "ConnectionHandler", msg_json):
         's31_owner_pause_v1': owner_pause,
         's31_wake_flow_v1': (owner_pause and local_prompt and features.get('s31_wake_ready_v1') is True
                               and features.get('s31_wake_flow_v1') is True),
+        's31_listen_window_v1': (owner_pause and local_prompt and features.get('s31_wake_ready_v1') is True
+                                  and features.get('s31_wake_flow_v1') is True
+                                  and features.get('s31_listen_window_v1') is True),
+        's31_cold_greeting_end_v1': (owner_pause and local_prompt
+                                    and all(features.get(key) is True for key in (
+                                        's31_wake_ready_v1', 's31_wake_flow_v1',
+                                        's31_listen_window_v1', 's31_cold_greeting_end_v1'))),
         's31_repeat_wake_v1': (owner_pause and local_prompt and features.get('s31_wake_ready_v1') is True
                                and features.get('s31_wake_flow_v1') is True and features.get('s31_named_wake_cut_v1') is True
                                and features.get('s31_stream_wake_v1') is True and features.get('s31_repeat_wake_v1') is True),
+        's31_greeting_handoff_v1': (owner_pause and local_prompt
+                                    and all(features.get(key) is True for key in (
+                                        's31_wake_ready_v1', 's31_wake_flow_v1',
+                                        's31_listen_window_v1', 's31_named_wake_cut_v1',
+                                        's31_greeting_handoff_v1'))),
         's31_stream_wake_v1': (owner_pause and local_prompt and features.get('s31_wake_ready_v1') is True
                                and features.get('s31_wake_flow_v1') is True and features.get('s31_named_wake_cut_v1') is True
                                and features.get('s31_stream_wake_v1') is True),
+        's31_wake_route_v1': (owner_pause and local_prompt and all(features.get(key) is True for key in (
+            's31_wake_ready_v1', 's31_wake_flow_v1', 's31_named_wake_cut_v1', 's31_stream_wake_v1',
+            's31_greeting_handoff_v1', 's31_wake_route_v1'))),
         's31_named_wake_cut_v1': (owner_pause and local_prompt and features.get('s31_wake_ready_v1') is True
                                    and features.get('s31_wake_flow_v1') is True
                                    and features.get('s31_named_wake_cut_v1') is True),
+        's31_playback_flow_v2': (owner_pause and local_prompt
+                                 and not getattr(conn, 'conn_from_mqtt_gateway', False)
+                                 and features.get('s31_playback_flow_v2') is True),
         's31_question_cue_v1': (owner_pause and local_prompt and features.get('s31_wake_flow_v1') is True
                                 and features.get('s31_question_cue_v1') is True),
         's31_question_cue_v2': (urgent_barge and features.get('s31_speech_end_v1') is True
@@ -100,6 +118,11 @@ async def handleHelloMessage(conn: "ConnectionHandler", msg_json):
         's31_question_cue_v4': (urgent_barge and features.get('s31_speech_end_v1') is True
                                  and features.get('s31_question_cue_v3') is True
                                  and features.get('s31_question_cue_v4') is True),
+        's31_single_question_cue_v1': (urgent_barge and all(features.get(key) is True for key in (
+            's31_speech_end_v1', 's31_question_cue_v4', 's31_question_cue_v5', 's31_single_question_cue_v1'))),
+        's31_question_cue_v5': (urgent_barge and features.get('s31_speech_end_v1') is True
+                                  and features.get('s31_question_cue_v4') is True
+                                  and features.get('s31_question_cue_v5') is True),
         's31_speech_end_v1': urgent_barge and features.get('s31_speech_end_v1') is True,
         's31_wake_ready_v1': urgent_barge and features.get('s31_wake_ready_v1') is True,
         's31_listening_wake_prompt_v1': local_prompt,

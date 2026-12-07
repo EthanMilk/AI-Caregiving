@@ -71,33 +71,50 @@ async def listening_wake_prompt(conn, message):
     from core.utils.owner_interruption import arm_wake_followup, post_wake_frames, wake_flow_supported
     features = (getattr(conn, 'welcome_msg', None) or {}).get('features', {})
     ticket, cutoff = message.get('ticket'), message.get('capture_before')
+    input_phase = getattr(conn, 'dialogue_input_phase', 'listening')
+    phase = message.get('phase')
+    expired = (input_phase == 'idle' and phase == 'begin'
+               and features.get('s31_listen_window_v1') is True)
     if (features.get('s31_listening_wake_prompt_v1') is not True
             or not requires_owner_voice(conn) or message.get('session_id') != conn.session_id
-            or getattr(conn, 'dialogue_input_phase', 'listening') != 'listening'
+            or (input_phase != 'listening' and not expired)
             or getattr(conn, 'client_listen_mode', None) != 'realtime'
             or type(ticket) is not int or not 0 < ticket <= 0xffffffff
             or type(cutoff) is not int or not 0 <= cutoff <= 0xffffffff):
         return
     previous = getattr(conn, 's31_listening_wake', None)
-    phase = message.get('phase')
     flow = wake_flow_supported(conn)
     if phase == 'begin':
-        if previous and (previous[2] or not 0 < ((ticket - previous[0]) & 0xffffffff) < 0x80000000):
-            return
+        if previous:
+            if not 0 < ((ticket - previous[0]) & 0xffffffff) < 0x80000000:
+                return
+            if previous[2] and features.get('s31_greeting_handoff_v1') is not True:
+                return
+            waiter = getattr(conn, 's31_wake_finished', None)
+            if waiter and waiter[0] == previous[0]:
+                waiter[1].set()
+        if expired:
+            resume_device_listening(conn)
         prefix = post_wake_frames(conn, cutoff) if flow else ()
+        word_end = None
+        if flow and features.get('s31_wake_route_v1') is True:
+            from core.utils.s31_stream_wake import matched_end
+            word_end = matched_end(conn, cutoff)
         begin_capture(conn)
+        if word_end is not None:
+            conn.s31_wake_word_end = (conn.audio_input_generation, word_end)
         from core.utils.s31_owner_turn import open_for_wake
         open_for_wake(conn)
         from core.utils.s31_owner_voiceprint import prepare_owner_reply
         prepare_owner_reply(conn)
         conn.s31_listening_wake = (ticket, cutoff, True)
-        if features.get('s31_question_cue_v1'):
+        if features.get('s31_question_cue_v1') and features.get('s31_greeting_handoff_v1') is not True:
             conn.s31_wake_finished = (ticket, asyncio.Event())
         conn.audio_capture_ready = flow
         if flow:
             conn.s31_owner_prompt_end = None
             conn.s31_owner_prompt_end_exact = None
-            arm_wake_followup(conn, 'listening')
+            arm_wake_followup(conn, 'listening', ticket)
             prepare_input = getattr(getattr(conn, 'asr', None), 'prepare_wake_input', None)
             if prepare_input:
                 try:
@@ -124,6 +141,8 @@ async def listening_wake_prompt(conn, message):
             if (type(sample) is int and 0 <= sample <= 0xffffffff
                     and 0 < ((sample - cutoff) & 0xffffffff) <= 16_000 * 12):
                 conn.s31_owner_prompt_end = conn.s31_owner_prompt_end_exact = sample
+                from core.utils.s31_owner_turn import remember_listening_greeting_end
+                remember_listening_greeting_end(conn, ticket, sample)
                 conn.logger.bind(tag=TAG).info('S31_GREETING_BOUNDARY ticket={} sample={}', ticket, sample)
             else:
                 received = post_wake_frames(conn, cutoff)
@@ -163,6 +182,15 @@ class ListenTextMessageHandler(TextMessageHandler):
                         and msg_json.get('session_id') == getattr(conn, 'session_id', None))
         if phase == 'closing':
             return
+        if state == 's31_cold_greeting_end':
+            from core.utils.s31_owner_turn import receive_cold_greeting_end
+            receive_cold_greeting_end(conn, msg_json)
+            return
+        if state == 's31_listen_window_ack':
+            if same_session:
+                from core.utils.s31_owner_turn import receive_window_ack
+                receive_window_ack(conn, msg_json)
+            return
         if state == 's31_question_cue_end':
             if same_session:
                 from core.utils import s31_question_cue
@@ -199,6 +227,9 @@ class ListenTextMessageHandler(TextMessageHandler):
         if phase in ('idle', 'awaiting_activation'):
             mode = msg_json.get('mode', getattr(conn, 'client_listen_mode', None))
             valid_start = state == 'start' and mode in ('auto', 'manual', 'realtime')
+            expired = getattr(getattr(conn, 's31_listen_window', None), 'idle', False)
+            if expired and not from_board:
+                return
             if not same_session or not (valid_start or wake):
                 return
             resume_device_listening(conn)
@@ -307,7 +338,7 @@ class ListenTextMessageHandler(TextMessageHandler):
                         if wake_flow_supported(conn):
                             conn.s31_owner_prompt_end = None
                             conn.s31_owner_prompt_end_exact = None
-                            arm_wake_followup(conn, 'idle')
+                            arm_wake_followup(conn, 'idle', ticket)
                         await conn.websocket.send(json.dumps({"type": "s31_wake_ready",
                             "session_id": conn.session_id, "wake_ticket": ticket}))
                         from core.utils.s31_owner_supplement import arm_on_wake

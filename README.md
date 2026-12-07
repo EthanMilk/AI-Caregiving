@@ -1,8 +1,8 @@
 # AI Caregiving 服务端
 
-AI Caregiving 为 ESP32 语音设备提供对话、设备管理与学习陪伴服务。当前发布对应语音服务 **R79**，与 [ESP-VoCat S31 固件 2.7.87](https://github.com/EthanMilk/AI-Caregiving-firmware) 配套。
+AI Caregiving 为 ESP32 语音设备提供对话、设备管理与学习陪伴服务。当前发布对应语音服务 **R102**，与 [ESP-VoCat S31 固件 2.8.3](https://github.com/EthanMilk/AI-Caregiving-firmware) 配套。
 
-R79 在普通问答通过输入云审后开始安排固定接话。模型生成、Vivi 预热和板端接话可并行。答案正文通过输出云审才送往语音合成。板端对固定接话和真实答案分别计时。
+R102 在识别到有效提问的句尾后触发一次板端接话。接话、模型生成和 Vivi 语音预热可并行。正文遵循输入、输出云审，音频可播时接管板端播放。诊断分别记录接话、正文首帧和两者的衔接。
 
 ## 智控台截图
 
@@ -47,7 +47,7 @@ R79 在普通问答通过输入云审后开始安排固定接话。模型生成�
    ~~~sh
    python -m venv .venv
    python -m pip install -r main/xiaozhi-server/requirements.txt
-   python scripts/run-r79.py
+   python scripts/run-r102.py
    ~~~
 
    第二、三条命令使用已激活的虚拟环境。语音服务常用端口为 WebSocket `8000` 和 HTTP `8003`，可由部署配置覆盖。设备接入所用的 TLS 证书、签名身份和 OTA 地址由各部署环境配置。
@@ -66,7 +66,7 @@ R79 在普通问答通过输入云审后开始安排固定接话。模型生成�
 
 启用 S31 专项路径时，在启动 Python 语音服务和 Java 管理 API 前，为两个进程设置相同的 `XIAOZHI_S31_DEVICE_MAC`，值为已绑定设备的实际 MAC。仓库使用示例设备标识。
 
-发布树包含 R79 生效源码。部署密钥、运行数据库、设备注册资料、声纹模板和学习素材库由部署方单独管理。
+发布树包含 R102 生效源码。部署密钥、运行数据库、设备注册资料、声纹模板和学习素材库由部署方单独管理。
 
 ## 上游与许可
 

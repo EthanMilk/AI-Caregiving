@@ -277,7 +277,8 @@ class ConnectionHandler:
                 async for message in self.websocket:
                     await self._route_message(message)
             except websockets.exceptions.ConnectionClosed:
-                if getattr(self.websocket, "close_code", 1000) not in (1000, 1001):
+                if (not self.stop_event.is_set()
+                        and getattr(self.websocket, "close_code", 1000) not in (1000, 1001)):
                     self.diagnostic_close_reason = "CONNECTION_LOST"
                     diagnostic(self, "fault", "CONNECTION_LOST")
                 self.logger.bind(tag=TAG).info("客户端断开连接")
@@ -287,8 +288,9 @@ class ConnectionHandler:
             return
         except Exception as e:
             stack_trace = traceback.format_exc()
-            self.diagnostic_close_reason = "INTERNAL_ERROR"
-            diagnostic(self, "fault", "INTERNAL_ERROR")
+            if not self.stop_event.is_set():
+                self.diagnostic_close_reason = "INTERNAL_ERROR"
+                diagnostic(self, "fault", "INTERNAL_ERROR")
             self.logger.bind(tag=TAG).error(f"Connection error: {str(e)}-{stack_trace}")
             return
         finally:
@@ -1754,10 +1756,13 @@ class ConnectionHandler:
                 f"清理结束: TTS队列大小={self.tts.tts_text_queue.qsize()}, 音频队列大小={self.tts.tts_audio_queue.qsize()}"
             )
 
-    def reset_audio_states(self):
+    def reset_audio_states(self, *, preserve_vad_context=False):
         """
         重置所有音频相关状态(VAD + ASR)
         """
+        continuation = getattr(self, 's31_endpoint_continuation', None)
+        if continuation is not None:
+            continuation.resolve(self, False)
         # Invalidate speculative short-stop results without ending new audio.
         self.asr_utterance_generation = getattr(self, "asr_utterance_generation", 0) + 1
         cancel_capture = getattr(getattr(self, 'asr', None), 'cancel_verified_capture', None)
@@ -1766,7 +1771,11 @@ class ConnectionHandler:
         self.asr_playback_snapshot = None
         # Reset VAD states
         self.asr_endpoint_preroll = b''
-        self.client_audio_buffer.clear()
+        if preserve_vad_context:
+            # Finish evaluating the same indexed PCM across the provisional detach.
+            self._vad_utterance_generation = self.asr_utterance_generation
+        else:
+            self.client_audio_buffer.clear()
         self.client_have_voice = False
         self.client_voice_stop = False
         self.client_voice_window.clear()
@@ -1803,6 +1812,7 @@ class ConnectionHandler:
                     current_time = time.time() * 1000
                     if current_time - last_activity_time > self.timeout_seconds * 1000:
                         if not self.stop_event.is_set():
+                            self.diagnostic_close_reason = 'IDLE_TIMEOUT'
                             self.logger.bind(tag=TAG).info("连接超时，准备关闭")
                             # 设置停止事件，防止重复处理
                             self.stop_event.set()

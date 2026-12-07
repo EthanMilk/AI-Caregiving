@@ -78,12 +78,13 @@ def vad_voice(conn, sample, assisted):
     conn.asr_vad_decision = None
 
 
-def vad_endpoint(conn, sample, threshold_ms):
+def vad_endpoint(conn, sample, threshold_ms, *, continuation_ms=None):
     from core.utils.fast_stop import capture_epoch
     epoch = capture_epoch(conn)
     previous = getattr(conn, 'asr_vad_decision', None)
     if previous is None or previous[0] != epoch:
-        conn.asr_vad_decision = (epoch, 'SILERO_QUIET', sample, threshold_ms, time.monotonic())
+        reason = 'SILERO_CONFIRMED_QUIET' if continuation_ms is not None else 'SILERO_QUIET'
+        conn.asr_vad_decision = (epoch, reason, sample, threshold_ms, time.monotonic())
 
 
 def alternate_endpoint(conn, reason):
@@ -163,6 +164,8 @@ def detach(conn, utterance):
     if applies(conn):
         # Read the window at the microphone endpoint, before the utterance waits in the ASR queue.
         utterance.owner_window_open = window_open(conn, len(pcm) / 32000)
+        if utterance.owner_window_open:
+            utterance.s31_listen_window = getattr(conn, 's31_listen_window', None)
     origin = timing.get('origin_kind')
     wait = (_ms(timing['asr_queued'] - timing['origin'])
             if origin in ('SERVER_VAD_FRAME', 'SERVER_MANUAL_STOP') else None)

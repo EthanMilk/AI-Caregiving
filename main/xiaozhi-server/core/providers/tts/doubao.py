@@ -74,6 +74,15 @@ class DoubaoKeyTTS(ReviewedPcmProvider):
     def reserve_reviewed_reply(self):
         self.prewarm_reviewed_reply(reserve_for_review=True)
 
+    def retain_prepared_reply(self):
+        # Extend the prepared voice-only session without acquiring the async
+        # transport lock or starting a new request on the answer path.
+        duplex = self._duplex_transport()
+        if duplex is not None:
+            rate = self.conn.sample_rate
+            rate = rate if rate in (8000, 16000, 24000) else 24000
+            duplex.retain_prepared(self._payload('', self.voice, 'pcm', stream=True, sample_rate=rate))
+
     def _notify_question_cue_transport(self, state):
         if getattr(self.conn, 'tts', None) is self:
             from core.utils.s31_question_cue import transport_changed

@@ -13,6 +13,8 @@ REALTIME_IDLE_REFRESH_SAMPLES = 32768  # About two seconds of confirmed quiet at
 OPEN_LESSON_SILENCE_MS = 1800
 S31_SHORT_SILENCE_MS = 448
 S31_CONVERSATION_SILENCE_MS = 672
+S31_CONFIRMED_SHORT_MS = 416
+S31_CONFIRMED_CONVERSATION_MS = 576
 
 
 class VADProvider(VADProviderBase):
@@ -148,7 +150,8 @@ class VADProvider(VADProviderBase):
                     and last[0] == capture_epoch(conn)):
                 spoken = (last[1] - first) & 0xffffffff
                 if 7680 <= spoken <= 192000:
-                    target = S31_SHORT_SILENCE_MS if spoken <= 38400 else S31_CONVERSATION_SILENCE_MS
+                    standard = S31_SHORT_SILENCE_MS if spoken <= 38400 else S31_CONVERSATION_SILENCE_MS
+                    target = standard
                     if last[2] != 'SILERO_VOICE':
                         neural = getattr(conn, '_s31_neural_voice', None)
                         if (not neural or neural[0] != last[0]
@@ -172,26 +175,39 @@ class VADProvider(VADProviderBase):
                             target = max(target, 640)
                     hesitation = getattr(conn, 's31_utterance_hesitation_ms', (None, 0))
                     stable_live = getattr(getattr(conn, 'asr', None), 'stable_live_ending', None)
-                    if (last[2] == 'SILERO_VOICE' and stable_live
-                            and getattr(conn, '_vad_last_probability', 1.) <= .15
-                            and conn.vad_silence_samples >= 6144
+                    neural_quiet = (last[2] == 'SILERO_VOICE'
+                                    and getattr(conn, '_vad_last_probability', 1.) <= .15)
+                    if (neural_quiet and stable_live and conn.vad_silence_samples >= 6144
                             and stable_live(last[0], last[1])):
                         # A complete question matching the last faintly spoken
                         # words can finish promptly despite an earlier hesitation.
-                        return min(ordinary, S31_SHORT_SILENCE_MS)
-                    if (last[2] == 'SILERO_VOICE' and hesitation[0] != last[0]
-                            and getattr(conn, '_vad_last_probability', 1.) <= .15
-                            and conn.vad_silence_samples >= 5120):
-                        from core.utils.s31_streaming_input import has_stable_question_end
-                        if has_stable_question_end(conn, last[0]):
-                            target = min(target, 384)
-                    if hesitation[0] == last[0]:
-                        target = max(target, hesitation[1] + 160)
-                    if (last[2] == 'SILERO_VOICE'
-                            and (hesitation[0] != last[0] or hesitation[1] <= 320)
-                            and getattr(conn, '_vad_last_probability', 1.) <= .1
-                            and conn.vad_silence_samples >= 7168):
-                        target = min(target, 512)
+                        target = S31_SHORT_SILENCE_MS
+                    else:
+                        if neural_quiet and hesitation[0] != last[0] and conn.vad_silence_samples >= 5120:
+                            from core.utils.s31_streaming_input import has_stable_question_end
+                            if has_stable_question_end(conn, last[0]):
+                                target = min(target, 384)
+                        if hesitation[0] == last[0]:
+                            target = max(target, hesitation[1] + 160)
+                        if (neural_quiet
+                                and (hesitation[0] != last[0] or hesitation[1] <= 320)
+                                and conn._vad_last_probability <= .1
+                                and conn.vad_silence_samples >= 7168):
+                            target = min(target, 512)
+                    confirmed_ms = (S31_CONFIRMED_SHORT_MS if standard == S31_SHORT_SILENCE_MS
+                                    else S31_CONFIRMED_CONVERSATION_MS)
+                    acoustic = getattr(conn, '_s31_neural_voice', None)
+                    if (target == standard and ordinary >= standard and neural_quiet and stable_live
+                            and pause is None and not mode.get('kind')
+                            and (hesitation[0] != last[0] or hesitation[1] + 160 <= confirmed_ms)
+                            and conn.vad_silence_samples >= confirmed_ms * 16
+                            and getattr(conn, 'voice_frame_ms', 60) == 20
+                            and not getattr(conn, 'audio_input_resyncing', False)
+                            and acoustic and acoustic[0] == last[0]
+                            and (last[1] - acoustic[1]) & 0xffffffff <= 1536
+                            and stable_live(last[0], last[1], acoustic_end=acoustic[1])):
+                        conn._s31_endpoint_continuation_ms = standard
+                        return confirmed_ms
                     return min(ordinary, target)
         return ordinary
 
@@ -261,11 +277,13 @@ class VADProvider(VADProviderBase):
                     sample_end = (sample_end - len(conn.client_audio_buffer) // 2) & 0xffffffff
                 if conn.client_have_voice and not client_have_voice:
                     conn.vad_silence_samples += 512
+                    conn._s31_endpoint_continuation_ms = None
                     threshold_ms = self._endpoint_silence_ms(conn)
                     if conn.vad_silence_samples * 1000 >= threshold_ms * 16000:
                         if not conn.client_voice_stop and type(sample_end) is int:
                             from core.utils.asr_timing import vad_endpoint
-                            vad_endpoint(conn, sample_end, threshold_ms)
+                            vad_endpoint(conn, sample_end, threshold_ms,
+                                         continuation_ms=conn._s31_endpoint_continuation_ms)
                         conn.client_voice_stop = True
                 if client_have_voice:
                     if type(sample_end) is int:

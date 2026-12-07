@@ -360,14 +360,14 @@ class ConnectionDiagnostics:
             marks = turn['marks'].copy()
             if 'cloud_pcm_start' in marks or 'first_audio' in marks:
                 return 'ANSWER_READY', None
-            if 'llm_first' not in marks and 'formal_unit_ready' not in marks:
-                return 'WAIT_MODEL', None
             recent = tuple(getattr(self, 'question_cue_model_timings', ()))
             now = self.clock()
 
         def usual(key, default, low, high):
             values = sorted(t[key] for t in recent if type(t.get(key)) is int)
             typical = values[(len(values) - 1) // 2] if values else default
+            if len(values) < 3:
+                typical = (typical * len(values) + default * (3 - len(values)) + 1) // 3
             return min(high, max(low, typical))
 
         def remaining(duration, mark):
@@ -375,10 +375,10 @@ class ConnectionDiagnostics:
 
         # Use model-only timings. A fast fixed/local answer must not replace
         # the forecast for the next model turn.
-        model = usual('modelTokenToUnitMs', 900, 200, 1800)
-        review = usual('firstOutputReviewMs', 470, 200, 850)
+        model = usual('modelTokenToUnitMs', 700, 200, 1800)
+        review = usual('firstOutputReviewMs', 500, 200, 850)
         synth = usual('approvedToCloudAudioMs', 360, 200, 700)
-        wire = usual('cueDeliveryMs', 75, 45, 170)
+        wire = usual('cueDeliveryMs', 75, 45, 170) + 25
         warm = (0 if transport == 'READY' else
                 usual('cueWarmMs', 280, 120, 450))
         if 'tts_task_sent' in marks:
@@ -388,7 +388,13 @@ class ConnectionDiagnostics:
             return 'APPROVED', remaining(synth + warm, 'first_unit_allowed') + wire
         if 'formal_unit_ready' in marks:
             return 'REVIEW', max(remaining(review, 'formal_unit_ready'), warm) + synth + wire
-        return 'MODEL', max(remaining(model, 'llm_first') + review, warm) + synth + wire
+        if 'llm_first' in marks:
+            return 'MODEL', max(remaining(model, 'llm_first') + review, warm) + synth + wire
+        if 'input_review_done' in marks:
+            request = 'model_request' if 'model_request' in marks else 'input_review_done'
+            first = usual('modelFirstTokenMs', 950, 350, 1800)
+            return 'WAIT_MODEL', max(remaining(first, request) + model + review, warm) + synth + wire
+        return 'WAIT_MODEL', None
 
     def start_policy(self):
         with self.lock:
@@ -459,7 +465,7 @@ class ConnectionDiagnostics:
                     timing = self.latest_formal_timing
                     if not hasattr(self, 'question_cue_model_timings'):
                         self.question_cue_model_timings = deque(maxlen=5)
-                    sample = {k: timing[k] for k in ('modelTokenToUnitMs', 'firstOutputReviewMs',
+                    sample = {k: timing[k] for k in ('modelFirstTokenMs', 'modelTokenToUnitMs', 'firstOutputReviewMs',
                                 'approvedToCloudAudioMs', 'ttsSubmitToPcmMs') if k in timing}
                     if 'vadToFirstPacketMs' in timing and 'vadToCloudAudioMs' in timing:
                         sample['cueDeliveryMs'] = max(0, timing['vadToFirstPacketMs'] -
@@ -667,7 +673,7 @@ class DeviceDiagnostics:
                 pong = await conn.websocket.ping()
                 await asyncio.wait_for(pong, timeout=10)
                 diagnostic(conn, "touch")
-                if diagnostic(conn, "expire_turn"):
+                if not conn.stop_event.is_set() and diagnostic(conn, "expire_turn"):
                     conn.diagnostic_close_reason = "TURN_TIMEOUT"
                     await conn.close()
                     return

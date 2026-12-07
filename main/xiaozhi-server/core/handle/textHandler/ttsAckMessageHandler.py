@@ -3,6 +3,7 @@ from core.handle.textMessageHandler import TextMessageHandler
 from core.handle.textMessageType import TextMessageType
 from core.utils.playback_receipts import accept_receipt
 from core.utils.device_diagnostics import diagnostic
+from core.utils import s31_playback_flow
 from core.utils.playback_pause import accept_probe_event, supported as playback_pause_supported
 
 
@@ -15,6 +16,11 @@ class TtsAckMessageHandler(TextMessageHandler):
         from core.utils.s31_control import observe_ack
         self_control = getattr(conn, "s31_control_runner", None) is not None
         state = msg_json.get('state')
+        if state == 'playback_flow':
+            flow = s31_playback_flow.current(conn, msg_json.get('sentence_id'))
+            if flow is not None and msg_json.get('session_id') == conn.session_id:
+                flow.feedback(msg_json)
+            return
         if self_control and state not in ('stop_received','queues_cleared','listening_restored','unconfirmed'):
             observe_ack(conn, msg_json)
             if state in ('playback_status','playback_pause_received'):

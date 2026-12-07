@@ -14,8 +14,10 @@ import threading
 from core.utils import asr_timing
 from core.utils.device_diagnostics import diagnostic, recording_window
 from core.utils.speech_input import recognition_issue, playback_echo, playback_control_from_mixed_echo, capture_playback, playback_pause_candidate, playback_backchannel
+from core.utils.speech_input import standalone_profile_wake
 from core.utils.learning_trace import learning_trace
-from core.utils.audio_input import AudioInputUtterance, detach_utterance, retain_pcm_preroll, endpoint_quiet_preroll, resync_capture
+from core.utils.audio_input import (AudioInputUtterance, EndpointContinuation, detach_utterance,
+                                    retain_pcm_preroll, endpoint_quiet_preroll, resync_capture)
 from core.utils.fast_stop import probe_short_stop, confirmed_stop_result, explicit_stop
 from core.utils.recognition_dispatcher import RecognitionDispatcher, capture_exit, current_recognition
 from core.utils.recognized_turns import submit_recognized_turn
@@ -81,6 +83,9 @@ class ASRProviderBase(ABC):
 
     # 接收音频
     async def receive_audio(self, conn: "ConnectionHandler", pcm_frame, audio_have_voice):
+        continuation = getattr(conn, 's31_endpoint_continuation', None)
+        if continuation is not None:
+            continuation.observe(conn, pcm_frame, audio_have_voice)
         # Endless noise/manual capture cannot retain minutes of PCM or submit a
         # truncated command. A fresh quiet boundary is required after this cap.
         packet_limit = 1536 if getattr(conn, 'voice_frame_ms', 60) == 20 else 1024
@@ -177,7 +182,16 @@ class ASRProviderBase(ABC):
                 # Detach the finished utterance before awaiting recognition.
                 # A concurrent listen.stop must not submit this buffer again,
                 # and completing old ASR must not erase the next command.
-                conn.reset_audio_states()
+                decision = getattr(conn, 'asr_vad_decision', None)
+                quiet_limit = getattr(conn, '_s31_endpoint_continuation_ms', None)
+                if (quiet_limit is not None and not confirmed_stop and owner_pause is None
+                        and not board_interruption and decision is not None
+                        and decision[1] == 'SILERO_CONFIRMED_QUIET'):
+                    continuation = EndpointContinuation(conn, utterance, pcm_bytes, quiet_limit)
+                    conn.reset_audio_states(preserve_vad_context=True)
+                    continuation.attach(conn)
+                else:
+                    conn.reset_audio_states()
                 conn.asr_endpoint_preroll = quiet_history
                 # VAD already confirmed speech. A short acknowledgement must
                 # not disappear merely because it is shorter than 900 ms.
@@ -192,6 +206,19 @@ class ASRProviderBase(ABC):
     async def dispatch_voice_stop(self, conn, utterance, confirmed_stop=None):
         timing = getattr(utterance, 'timing', None) or {}
         end = timing.get('vad_end_sample')
+        boundary = getattr(conn, 's31_wake_word_end', None)
+        if boundary is not None and not confirmed_stop:
+            from core.utils.s31_stream_wake import wake_tail_only
+            if wake_tail_only(timing, boundary, getattr(utterance, 'generation', None)):
+                continuation = getattr(utterance, 'endpoint_continuation', None)
+                if continuation is not None:
+                    continuation.resolve(conn, False)
+                conn.asr_endpoint_preroll = b''
+                trace = getattr(utterance, 'asr_timing', None)
+                logger.bind(tag=TAG).info('S31_WAKE_TAIL_ONLY segment={} vadEnd={} wakeEnd={}',
+                                          getattr(trace, 'ident', None), end, boundary[1])
+                capture_exit(conn, utterance, 'WAKE_ONLY')
+                return
         if (type(end) is int and timing.get('origin_kind') == 'SERVER_VAD_FRAME'
                 and (getattr(conn, 'welcome_msg', None) or {}).get('features', {}).get('s31_speech_end_v1')):
             try:
@@ -242,9 +269,11 @@ class ASRProviderBase(ABC):
         admitted = False
         voiceprint_skipped = False
         cue_task = None
+        verified_asr_status = None
         timing = getattr(asr_audio_task, 'timing', None) or diagnostic(conn, 'capture_asr')
         diagnostic(conn, 'asr_mark', timing, 'asr_start')
         handler_started = time.monotonic()
+        continuation = getattr(asr_audio_task, 'endpoint_continuation', None)
 
         async def trace_recognition(text, route, details):
             if not voiceprint_skipped:
@@ -402,7 +431,8 @@ class ASRProviderBase(ABC):
                                 from core.utils.early_input_review import start, owner_question
                                 from core.utils.speech_intents import complete_arithmetic, text_content
                                 if (not current_recognition(conn, asr_audio_task)
-                                        or input_generation != getattr(conn, 'audio_input_generation', 0)):
+                                        or input_generation != getattr(conn, 'audio_input_generation', 0)
+                                        or standalone_profile_wake(conn, result)):
                                     return
                                 words = text_content(result)
                                 arithmetic = complete_arithmetic(words)
@@ -451,8 +481,17 @@ class ASRProviderBase(ABC):
                     # Transcribe exactly the question admitted under the selected mode.
                     # Audio retained from a preceding turn must not be sent as part of the requested words.
                     tail_samples = getattr(self, 'verified_transcription_tail', None)
+                    capture_end = getattr(asr_audio_task, 'asr_timing_end', None)
+                    vad_end = timing.get('vad_end_sample')
+                    if (tail_samples and timing.get('endpoint_reason') != 'SILERO_CONFIRMED_QUIET'
+                            and type(capture_end) is int and type(vad_end) is int):
+                        # An unconfirmed ending can contain weak speech in the quiet
+                        # buffer. Forward those samples already captured at endpoint.
+                        captured_tail = (capture_end - vad_end) & 0xffffffff
+                        if captured_tail <= min(len(combined_pcm_data) // 2, 19200):
+                            tail_samples = max(tail_samples, captured_tail)
                     cloud_pcm = (owner_sample(combined_pcm_data, timing,
-                                 getattr(asr_audio_task, 'asr_timing_end', None),
+                                  capture_end,
                                  getattr(asr_audio_task, 'owner_prompt_end', None),
                                  tail_samples=tail_samples) if tail_samples else voice_pcm)
                     timing['asrInputMs'] = len(cloud_pcm) // 32
@@ -508,15 +547,27 @@ class ASRProviderBase(ABC):
                                 and owner is getattr(conn, 's31_owner_voiceprint', None)
                                 and owner.revision == getattr(conn, 'device_credential_revision', None))
                     def cloud_receipt(status, metrics):
+                        nonlocal verified_asr_status
+                        verified_asr_status = status
                         measures = dict(metrics)
                         uploaded = measures.pop('streamAudioMs', None)
                         final_wait = measures.pop('streamFinalMs', None)
+                        final_sample = measures.pop('streamEndSample', None)
                         diagnostic(conn, 'owner_stage', segment, 'ASR', status, measures)
                         connection = getattr(getattr(conn, 'diagnostics', None), 'connection_id', None)
                         if uploaded is not None and segment and connection:
                             from core.utils.s31_latency_receipts import record
-                            record(connection, segment, int(time.time()*1000), 'asr_stream',
-                                   {'uploadedBeforeEndpointMs': uploaded, 'finalWaitMs': final_wait})
+                            receipt = {'uploadedBeforeEndpointMs': uploaded, 'finalWaitMs': final_wait}
+                            vad_end = timing.get('vad_end_sample')
+                            if type(final_sample) is int and type(vad_end) is int:
+                                quiet = (final_sample - vad_end) & 0xffffffff
+                                receipt.update(finalSample=final_sample, lastVadSample=vad_end)
+                                if quiet <= 19200:
+                                    receipt['finalTailMs'] = round(quiet / 16)
+                                logger.bind(tag=TAG).info(
+                                    'S31_ASR_TAIL_FINAL segment={} lastVadSample={} finalSample={} tailMs={} finalWaitMs={}',
+                                    segment, vad_end, final_sample, receipt.get('finalTailMs'), final_wait)
+                            record(connection, segment, int(time.time()*1000), 'asr_stream', receipt)
                         if isinstance(timing, dict):
                             timing['cloudMs'] = metrics['cloudMs']
                     now = time.monotonic()
@@ -528,6 +579,7 @@ class ASRProviderBase(ABC):
                         deadline = (now if timing.get('challengeMs') else timing.get('origin', now)) + 2.0
                     scope = segment, still_current, cloud_receipt, deadline
                     if (question_acknowledgement_enabled(conn) and owner_pause is None and getattr(asr_audio_task, 'review_mandarin_question', False)
+                            and (continuation is None or continuation.accepted is True)
                             and isinstance(timing, dict) and time.monotonic()-timing.get('origin', 0) < 2.2):
                         # A local complete-utterance read can drive only the acknowledgement.
                         # The configured recognizer supplies the final transcript.
@@ -556,6 +608,8 @@ class ASRProviderBase(ABC):
 
             if isinstance(asr_audio_task, AudioInputUtterance):
                 asr_audio_task.s31_early_review_open = False
+            if continuation is not None and not await continuation.ready(conn):
+                return
             # 记录识别结果 - 检查是否为异常
             if isinstance(asr_result, Exception):
                 logger.bind(tag=TAG).error(f"ASR识别失败: {asr_result}")
@@ -580,7 +634,11 @@ class ASRProviderBase(ABC):
                 return
             if cloud_status == 'SUPERSEDED':
                 return
+            from core.utils.s31_owner_turn import cold_greeting_overlap, matches_cold_greeting_echo
             if cloud_status in {'CLOUD_TIMEOUT','CLOUD_UNAVAILABLE'} and owner_required and registered_adult(conn):
+                if cold_greeting_overlap(conn, asr_audio_task) is not None:
+                    exit_reason = 'COLD_GREETING_ASR_UNAVAILABLE'
+                    return
                 exit_reason = cloud_status
                 words_reported = True
                 diagnostic(conn, 'owner_stage', segment, 'WORDS', 'REPEAT')
@@ -589,6 +647,9 @@ class ASRProviderBase(ABC):
                 from core.utils.s31_setup_screen import SetupScreen
                 if not conn.client_is_speaking:
                     conn.s31_wake_capture_until = max(getattr(conn, 's31_wake_capture_until', 0.), time.monotonic() + 15)
+                    window = getattr(asr_audio_task, 's31_listen_window', None)
+                    if window is not None and window.current(conn) and not window.idle:
+                        window.deadline = max(window.deadline, conn.s31_wake_capture_until)
                     hint = ('语音识别超时，请再说一次。' if cloud_status == 'CLOUD_TIMEOUT'
                             else '语音识别服务暂时不可用，请稍后再说一次。')
                     await SetupScreen(conn).present('语音识别',hint,4500)
@@ -608,6 +669,10 @@ class ASRProviderBase(ABC):
             if corrected is not raw_text:
                 logger.bind(tag=TAG).info("S31 assistant address spelling corrected")
             raw_text = corrected
+            if matches_cold_greeting_echo(conn, asr_audio_task, raw_text):
+                exit_reason = 'COLD_GREETING_ECHO'
+                logger.bind(tag=TAG).info('S31_COLD_GREETING_ECHO segment={} reason=COLD_GREETING_ECHO', segment)
+                return
             from core.utils import s31_question_cue
             if s31_question_cue.matches_playback_echo(conn, timing, raw_text):
                 return
@@ -615,6 +680,22 @@ class ASRProviderBase(ABC):
                 from core.utils.s31_owner_voiceprint import question_cue_echo
                 if question_cue_echo(conn, timing, raw_text):
                     return
+            if standalone_profile_wake(conn, raw_text):
+                words_reported = True
+                duplicate = consume_direct_wake_repeat(conn, raw_text, playback)
+                # A pure configured name is a control. It never creates an
+                # input review, a question cue, a model turn, or a history entry.
+                if (not duplicate and not wake_followup and owner_pause is None
+                        and not playback.client_is_speaking
+                        and not playback_echo(playback, raw_text)
+                        and current_recognition(conn, asr_audio_task)
+                        and input_generation == getattr(conn, 'audio_input_generation', 0)):
+                    from core.utils.s31_stream_wake import offer_final_wake
+                    await offer_final_wake(conn, getattr(asr_audio_task, 'asr_timing_end', None),
+                                           first_voice=timing.get('vad_first_window_end'))
+                logger.bind(tag=TAG).info('S31_WAKE_ONLY segment={} duplicate={}', segment,
+                                          bool(duplicate or wake_followup))
+                return
             if wake_followup or (owner_pause is not None and owner_pause.wake):
                 from core.utils.speech_input import assistant_name
                 content = raw_text.get('content', '') if isinstance(raw_text, dict) else raw_text
@@ -825,6 +906,11 @@ class ASRProviderBase(ABC):
             if decision.action != 'ACCEPT' and barge_trace is not None:
                 barge_trace.event('BARGE_FINAL_DISPOSITION', action=decision.action, reason=decision.reason)
             if decision.action == 'IGNORE':
+                if (decision.reason == 'NON_SPEECH' and verified_asr_status == 'OK'
+                        and not playback.client_is_speaking):
+                    from core.utils.s31_owner_turn import offer_repeat
+                    if offer_repeat(conn, asr_audio_task):
+                        diagnostic(conn, 'asr_fault', 'ASR_EMPTY')
                 return
             if decision.action == 'REPEAT':
                 if (decision.reason == 'LANGUAGE_MISMATCH' and not owner_required
