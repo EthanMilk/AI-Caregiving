@@ -377,9 +377,24 @@ async def startToChat(conn: "ConnectionHandler", text, monitor_policy=None, capt
         await handleAbortMessage(conn)
 
     diagnostic(conn, "start_policy")
-    from core.utils.speech_intents import standby_command, text_content
+    from core.utils.speech_intents import normalize, standby_command, text_content
     standby_requested = standby_command(text_content(actual_text))
     policy = monitor_policy
+    features = getattr(conn, 'welcome_msg', {}).get('features', {})
+    if (voice_final and standby_requested and normalize(text_content(actual_text)) in ('待机', '待机吧', '待机一下')
+            and features.get('s31_voice_standby_v1') is True and not getattr(conn, 'calling', False)
+            and not (policy and policy.get('reviewRejection'))):
+        from core.utils.child_safety import review
+        approval = await review(conn, text_content(actual_text), 'INPUT')
+        if approval.get('superseded') or not dialogue_input_current(conn, input_generation):
+            return
+        if approval.get('allowed') is True:
+            owner_scope = policy.get('_ownerReviewScope') if policy else None
+            policy = {'protected': True, 'record': False, 'controlReply': True, 'closeAfterReply': True,
+                      '_s31VoiceStandby': True, '_ownerReviewScope': owner_scope,
+                      'clearLearningCard': True, 'forcedReply': '我先待机，想聊的时候请随时叫我'}
+        else:
+            policy = {'protected': True, 'record': False, 'reviewRejection': approval}
     if policy is None and acoustic_standby and standby_requested:
         # The existing local provider emits LOCAL_STANDBY only after both
         # whole-input decoders agree. Standalone companionship has its own

@@ -21,6 +21,7 @@ AUDIO_FRAME_DURATION = 60
 PRE_BUFFER_COUNT = 5
 MAX_PENDING_PLAYBACK_ITEMS = 160
 PLAYBACK_QUEUE_WAIT_SECONDS = .8
+S31_VOICE_STANDBY_LINK_SECONDS = 305.
 
 
 def _current_sentence(conn, sentence_id):
@@ -123,7 +124,9 @@ async def sendAudioMessage(conn: "ConnectionHandler", sentenceType, audios, text
         if sent_content and getattr(conn, 'reading_delivery', None):
             from core.handle.educationHandle import finish_reading_delivery
             await finish_reading_delivery(conn, sentence_id)
-        if _current_sentence(conn, sentence_id) and conn.close_after_chat:
+        # A timed standby closes from the board after the actual DAC tail.
+        if (_current_sentence(conn, sentence_id) and conn.close_after_chat and
+                (not sentence_id or getattr(conn, 's31_voice_standby_stop_sent', None) != sentence_id)):
             await conn.close()
 
 
@@ -625,6 +628,13 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
 
         flow = getattr(conn, 'audio_flow_control', {})
         sent_audio = flow.get('sentence_id') == sentence_id and flow.get('packet_count', 0) > 0
+        if (sent_audio and not conn.client_abort and sentence_id
+                and negotiated.get('s31_voice_standby_v1') is True
+                and getattr(conn, 's31_voice_standby_sentence', None) == sentence_id):
+            message['s31_voice_standby'] = True
+            if (negotiated.get('s31_voice_standby_keep_v1') is True
+                    and getattr(conn, 'dialogue_input_phase', None) == 'closing'):
+                message['s31_voice_standby_keep'] = True
         ordered = getattr(conn, 'ordered_output', None)
         if (negotiated.get('s31_reply_notice_v1') is True and not conn.client_abort and not sent_audio
                 and sentence_id and ordered is not None and ordered.sentence == sentence_id):
@@ -651,6 +661,14 @@ async def send_tts_message(conn: "ConnectionHandler", state, text=None, sentence
         if state == 'start':
             playback_pause.end_ordered_output(conn, sentence_id, completed=False)
         raise
+    if message.get('s31_voice_standby') is True:
+        conn.s31_voice_standby_stop_sent = sentence_id
+        keep = message.get('s31_voice_standby_keep') is True
+        if keep:
+            conn.s31_voice_standby_until = time.monotonic() + S31_VOICE_STANDBY_LINK_SECONDS
+            conn.dialogue_input_phase = 'idle'
+            conn.close_after_chat = False
+        conn.logger.bind(tag=TAG).info('S31_VOICE_STANDBY_STOP_SENT sentence={} keep={}', sentence_id, keep)
     proof = getattr(conn, 's31_playback_proof', None)
     if proof is not None and _current_sentence(conn, sentence_id) and not conn.client_abort:
         if state == 'sentence_start':

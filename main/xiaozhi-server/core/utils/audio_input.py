@@ -118,6 +118,7 @@ def resume_device_listening(conn):
         conn.s31_listening_wake = (prompt[0], None, False)
     conn.client_abort = False
     conn.close_after_chat = False
+    conn.s31_voice_standby_until = 0.
     return True
 
 

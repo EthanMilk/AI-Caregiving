@@ -681,6 +681,21 @@ def chat_with_monitor(conn, policy, generation):
                 if current():
                     diagnostic(conn, "fault", "DEVICE_COMMAND_FAILED")
                     show_notice("这次设备没有确认完成，请稍后再试。")
+        elif policy.get('_s31VoiceStandby'):
+            from core.utils.child_safety import review_sync, snapshot
+            value = policy['forcedReply']
+            scope = snapshot(conn)
+            approval = review_sync(conn, value)
+            if not current() or approval.get('superseded'):
+                return
+            diagnostic(conn, 'mark', 'device_reply', sentence)
+            if approval.get('allowed') is True and snapshot(conn) == scope:
+                emit(value, reviewed_text=value, reviewed_scope=scope)
+                if emitted == [value]:
+                    conn.s31_voice_standby_sentence = sentence
+                    conn.logger.bind(tag=TAG).info('S31_VOICE_STANDBY_APPROVED sentence={}', sentence)
+            else:
+                reject(approval, 'OUTPUT')
         elif policy.get("forcedReply") or (policy.get('educationNativeOnly')
                 and policy.get('educationReply') and policy.get('educationAudioFile')):
             # Fixed consent/safety messages do not make a model request.

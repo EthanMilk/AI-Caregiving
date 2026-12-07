@@ -1810,7 +1810,9 @@ class ConnectionHandler:
                 # 检查是否超时（只有在时间戳已初始化的情况下）
                 if last_activity_time > 0.0:
                     current_time = time.time() * 1000
-                    if current_time - last_activity_time > self.timeout_seconds * 1000:
+                    standby_until = getattr(self, 's31_voice_standby_until', 0.)
+                    if (current_time - last_activity_time > self.timeout_seconds * 1000
+                            and (self.need_bind or time.monotonic() >= standby_until)):
                         if not self.stop_event.is_set():
                             self.diagnostic_close_reason = 'IDLE_TIMEOUT'
                             self.logger.bind(tag=TAG).info("连接超时，准备关闭")

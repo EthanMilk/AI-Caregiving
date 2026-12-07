@@ -127,6 +127,9 @@ async def handleHelloMessage(conn: "ConnectionHandler", msg_json):
         's31_wake_ready_v1': urgent_barge and features.get('s31_wake_ready_v1') is True,
         's31_listening_wake_prompt_v1': local_prompt,
         's31_reply_notice_v1': urgent_barge and features.get('s31_reply_notice_v1') is True,
+        's31_voice_standby_v1': urgent_barge and features.get('s31_voice_standby_v1') is True,
+        's31_voice_standby_keep_v1': (urgent_barge and features.get('s31_voice_standby_v1') is True
+                                     and features.get('s31_voice_standby_keep_v1') is True),
         'playback_pause_v1': urgent_barge and not owner_voice and features.get('playback_pause_v1') is True,
         'playback_started_ack': (features.get('playback_started_ack') is True
                                  and features.get('audio_sentence_id') is True),
